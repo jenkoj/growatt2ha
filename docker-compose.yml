@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  growatt2ha:
+    build: .
+    container_name: growatt2ha
+    restart: unless-stopped
+    devices:
+      - "/dev/ttyUSB0:/dev/ttyUSB0"
+    environment:
+      - MQTT_BROKER=10.10.40.141
+      - MQTT_PORT=1883
+      - MQTT_USERNAME=
+      - MQTT_PASSWORD=
+      - MODBUS_PORT=/dev/ttyUSB0
+      - MODBUS_SLAVE_ID=1
+    privileged: true  # Required for serial port access
