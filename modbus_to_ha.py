@@ -1,5 +1,6 @@
 """Growatt SPF5000ES Modbus to Home Assistant MQTT Discovery."""
 
+import os
 import time
 import json
 from datetime import datetime
@@ -8,15 +9,15 @@ from pymodbus.client.sync import ModbusSerialClient
 
 
 # MQTT Configuration
-MQTT_BROKER = '10.10.40.141'
-MQTT_PORT = 1883
-MQTT_TOPIC_PREFIX = 'homeassistant/sensor/growatt'
-MQTT_USERNAME = None  # Set to your MQTT username if required
-MQTT_PASSWORD = None  # Set to your MQTT password if required
+MQTT_BROKER = os.getenv('MQTT_BROKER', '10.10.40.141')
+MQTT_PORT = int(os.getenv('MQTT_PORT', '1883'))
+MQTT_TOPIC_PREFIX = os.getenv('MQTT_TOPIC_PREFIX', 'homeassistant/sensor/growatt')
+MQTT_USERNAME = os.getenv('MQTT_USERNAME') or None
+MQTT_PASSWORD = os.getenv('MQTT_PASSWORD') or None
 
 # Modbus Configuration
-MODBUS_SLAVE_ID = 1
-MODBUS_PORT = "/dev/ttyUSB0"
+MODBUS_SLAVE_ID = int(os.getenv('MODBUS_SLAVE_ID', '1'))
+MODBUS_PORT = os.getenv('MODBUS_PORT', '/dev/ttyUSB0')
 
 # Home Assistant Discovery Configuration
 DEVICE_INFO = {
@@ -38,16 +39,16 @@ SENSOR_CONFIGS = {
     'bat_charge_power': {'name': 'Battery Charge Power', 'unit': 'W', 'state_class': 'measurement', 'decimal': 0.1},
     'bat_charge_current': {'name': 'Battery Charge Current', 'unit': 'A', 'device_class': 'current', 'decimal': 0.1},
     'bat_discharge_power': {'name': 'Battery Discharge Power', 'unit': 'W', 'state_class': 'measurement', 'decimal': 0.1},
-    'batterySoc': {'name': 'Battery State of Charge', 'unit': '%', 'device_class': 'battery', 'state_class': 'measurement', 'decimal': 0.1},
+    'batterySoc': {'name': 'Battery State of Charge', 'unit': '%', 'device_class': 'battery', 'state_class': 'measurement', 'decimal': 1},
     'grid_volt': {'name': 'Grid Voltage', 'unit': 'V', 'device_class': 'voltage', 'state_class': 'measurement', 'decimal': 0.1},
     'line_freq': {'name': 'Grid Frequency', 'unit': 'Hz', 'state_class': 'measurement', 'decimal': 0.01},
     'invtemp': {'name': 'Inverter Temperature', 'unit': '°C', 'device_class': 'temperature', 'state_class': 'measurement', 'decimal': 0.1},
     'dcdctemp': {'name': 'DC-DC Temperature', 'unit': '°C', 'device_class': 'temperature', 'state_class': 'measurement', 'decimal':0.1},
     'loadpercent': {'name': 'Load Percentage', 'unit': '%', 'decimal': 0.1},
-    'inverter_current': {'name': 'Inverter Current', 'unit': 'A', 'device_class': 'current', 'state_class': 'measurement', 'decimal': 1},
-    'output_current': {'name': 'Output Current', 'unit': 'A', 'device_class': 'current', 'state_class': 'measurement', 'decimal': 1},
-    'op_dc_voltage': {'name': 'Output DC Voltage', 'unit': 'V', 'device_class': 'voltage', 'state_class': 'measurement', 'decimal': 1},
-    'pv1_voltage': {'name': 'PV1 Voltage', 'unit': 'V', 'device_class': 'voltage', 'state_class': 'measurement', 'decimal': 1},
+    'inverter_current': {'name': 'Inverter Current', 'unit': 'A', 'device_class': 'current', 'state_class': 'measurement', 'decimal': 0.1},
+    'output_current': {'name': 'Output Current', 'unit': 'A', 'device_class': 'current', 'state_class': 'measurement', 'decimal': 0.1},
+    'op_dc_voltage': {'name': 'Output DC Voltage', 'unit': 'V', 'device_class': 'voltage', 'state_class': 'measurement', 'decimal': 0.1},
+    'pv1_voltage': {'name': 'PV1 Voltage', 'unit': 'V', 'device_class': 'voltage', 'state_class': 'measurement', 'decimal': 0.1},
     'constant_power_ok': {'name': 'Constant Power OK', 'unit': None, 'decimal': 1},
 }
 
