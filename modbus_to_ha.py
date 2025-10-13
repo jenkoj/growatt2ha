@@ -40,7 +40,7 @@ SENSOR_CONFIGS = {
     'bat_discharge_power': {'name': 'Battery Discharge Power', 'unit': 'W', 'state_class': 'measurement', 'decimal': 0.1},
     'batterySoc': {'name': 'Battery State of Charge', 'unit': '%', 'device_class': 'battery', 'state_class': 'measurement', 'decimal': 0.1},
     'grid_volt': {'name': 'Grid Voltage', 'unit': 'V', 'device_class': 'voltage', 'state_class': 'measurement', 'decimal': 0.1},
-    'line_freq': {'name': 'Line Frequency', 'unit': 'Hz', 'state_class': 'measurement', 'decimal': 0.01},
+    'line_freq': {'name': 'Grid Frequency', 'unit': 'Hz', 'state_class': 'measurement', 'decimal': 0.01},
     'invtemp': {'name': 'Inverter Temperature', 'unit': '°C', 'device_class': 'temperature', 'state_class': 'measurement', 'decimal': 0.1},
     'dcdctemp': {'name': 'DC-DC Temperature', 'unit': '°C', 'device_class': 'temperature', 'state_class': 'measurement', 'decimal':0.1},
     'loadpercent': {'name': 'Load Percentage', 'unit': '%', 'decimal': 0.1},
@@ -83,7 +83,7 @@ def read_growatt(modbus_client) -> dict:
 
     values = {
         "pvstatus": r[0],
-        "real_op_percent": r[27],
+        "loadpercent": r[27],
         "batterySoc": r[18],
         "powerin": ((r[36] << 16) | r[37]) * 1,
         "constant_power_ok": r[47],
