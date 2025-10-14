@@ -190,7 +190,7 @@ def main():
                 discovery_sent = publish_to_home_assistant(mqtt_client, values, discovery_sent)
                 
                 # Optional: print values for debugging
-                print(f"Values: {json.dumps(values, indent=2)}")
+                # print(f"Values: {json.dumps(values, indent=2)}")
                 
             except Exception as e:
                 print(f"Error in main loop: {e}")
