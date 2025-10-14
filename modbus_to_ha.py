@@ -76,7 +76,7 @@ def create_ha_discovery_config(unique_id, name, unit=None, device_class=None, st
 
 def read_growatt(modbus_client) -> dict:
     """Read input registers from Growatt inverter via Modbus."""
-    result = modbus_client.read_input_registers(address=0, count=80, unit=MODBUS_SLAVE_ID)
+    result = modbus_client.read_input_registers(address=0, count=80, device_id=MODBUS_SLAVE_ID)
     if result.isError():
         raise RuntimeError(f"Modbus read error: {result}")
 
