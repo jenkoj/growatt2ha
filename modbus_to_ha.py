@@ -5,7 +5,7 @@ import time
 import json
 from datetime import datetime
 import paho.mqtt.client as mqtt
-from pymodbus.client.sync import ModbusSerialClient
+from pymodbus.client import ModbusSerialClient
 
 
 # MQTT Configuration
@@ -152,7 +152,6 @@ def main():
     """Main loop - read Modbus and publish to Home Assistant."""
     # Initialize Modbus client
     modbus_client = ModbusSerialClient(
-        method="rtu",
         port=MODBUS_PORT,
         baudrate=9600,
         parity="N",
