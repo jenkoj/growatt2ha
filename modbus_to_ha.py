@@ -115,14 +115,14 @@ SENSOR_CONFIGS = {
     'battery_power': {'name': 'Battery Power', 'unit': 'W', 'decimal': 1},
 
     # Misc
-    'slave_exist_count': {'name': 'Slave Exist Count', 'unit': None, 'decimal': 1},
-    'battery_overcharge': {'name': 'Battery Overcharge Flag', 'unit': None, 'decimal': 1},
-    'mppt_fan_speed': {'name': 'MPPT Fan Speed', 'unit': '%', 'decimal': 1},
-    'inverter_fan_speed': {'name': 'Inverter Fan Speed', 'unit': '%', 'decimal': 1},
-    'total_charge_current': {'name': 'Total Charge Current', 'unit': 'A', 'decimal': 1},
-    'eop_discharge_today': {'name': 'Output Discharge Energy Today', 'unit': 'kWh', 'state_class': 'total_increasing', 'decimal': 1},
-    'eop_discharge_total': {'name': 'Output Discharge Energy Total', 'unit': 'kWh', 'state_class': 'total_increasing', 'decimal': 1},
-    'parallel_charge_current': {'name': 'Parallel Charge Current', 'unit': 'A', 'decimal': 1},
+    # 'slave_exist_count': {'name': 'Slave Exist Count', 'unit': None, 'decimal': 1},
+    # 'battery_overcharge': {'name': 'Battery Overcharge Flag', 'unit': None, 'decimal': 1},
+    # 'mppt_fan_speed': {'name': 'MPPT Fan Speed', 'unit': '%', 'decimal': 1},
+    # 'inverter_fan_speed': {'name': 'Inverter Fan Speed', 'unit': '%', 'decimal': 1},
+    # 'total_charge_current': {'name': 'Total Charge Current', 'unit': 'A', 'decimal': 1},
+    # 'eop_discharge_today': {'name': 'Output Discharge Energy Today', 'unit': 'kWh', 'state_class': 'total_increasing', 'decimal': 1},
+    # 'eop_discharge_total': {'name': 'Output Discharge Energy Total', 'unit': 'kWh', 'state_class': 'total_increasing', 'decimal': 1},
+    # 'parallel_charge_current': {'name': 'Parallel Charge Current', 'unit': 'A', 'decimal': 1},
 }
 
 
