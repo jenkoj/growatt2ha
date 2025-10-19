@@ -1,10 +1,11 @@
 version: '3.8'
-
 services:
   growatt2ha:
     build: .
     container_name: growatt2ha
     restart: unless-stopped
+    group_add:
+      - dialout
     devices:
       - "/dev/ttyUSB0:/dev/ttyUSB0"
     environment:
