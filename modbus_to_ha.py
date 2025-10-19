@@ -269,12 +269,12 @@ def read_growatt(modbus_client) -> dict:
         "eac_discharge_total": ((r[66] << 16) | r[67]) * 0.1,
 
         # 68–76 Battery charge/discharge
-        # "ac_charge_current": r[68] * 0.1,
-        # "ac_discharge_power": ((r[69] << 16) | r[70]) * 0.1,
-        # "ac_discharge_va": ((r[71] << 16) | r[72]) * 0.1,
-        # "bat_discharge_power": ((r[73] << 16) | r[74]) * 0.1,
-        # "bat_discharge_va": ((r[75] << 16) | r[76]) * 0.1,
-        # "battery_power": ((r[77] << 16) | r[78]) * 0.1,  # signed int32
+        "ac_charge_current": r[68] * 0.1,
+        "ac_discharge_power": ((r[69] << 16) | r[70]) * 0.1,
+        "ac_discharge_va": ((r[71] << 16) | r[72]) * 0.1,
+        "bat_discharge_power": ((r[73] << 16) | r[74]) * 0.1,
+        "bat_discharge_va": ((r[75] << 16) | r[76]) * 0.1,
+        "battery_power": ((r[77] << 16) | r[78]) * 0.1,  # signed int32
 
         # 79–82 Misc
         # "slave_exist_count": r[79],
