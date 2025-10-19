@@ -33,25 +33,25 @@ SENSOR_CONFIGS = {
 
     # PV measurements
     'pv1_voltage': {'name': 'PV1 Voltage', 'unit': 'V', 'device_class': 'voltage', 'state_class': 'measurement', 'decimal': 1},
-    'pv2_voltage': {'name': 'PV2 Voltage', 'unit': 'V', 'device_class': 'voltage', 'state_class': 'measurement', 'decimal': 1},
+    # 'pv2_voltage': {'name': 'PV2 Voltage', 'unit': 'V', 'device_class': 'voltage', 'state_class': 'measurement', 'decimal': 1},
     'pv1_power': {'name': 'PV1 Power', 'unit': 'W', 'state_class': 'measurement', 'decimal': 1},
-    'pv2_power': {'name': 'PV2 Power', 'unit': 'W', 'state_class': 'measurement', 'decimal': 1},
+    # 'pv2_power': {'name': 'PV2 Power', 'unit': 'W', 'state_class': 'measurement', 'decimal': 1},
     'pvpowerout': {'name': 'PV Power Output', 'unit': 'W', 'state_class': 'measurement', 'decimal': 1},
 
     # Buck converters
-    'buck1_current': {'name': 'Buck1 Current', 'unit': 'A', 'device_class': 'current', 'state_class': 'measurement', 'decimal': 1},
-    'buck2_current': {'name': 'Buck2 Current', 'unit': 'A', 'device_class': 'current', 'state_class': 'measurement', 'decimal': 1},
+    # 'buck1_current': {'name': 'Buck1 Current', 'unit': 'A', 'device_class': 'current', 'state_class': 'measurement', 'decimal': 1},
+    # 'buck2_current': {'name': 'Buck2 Current', 'unit': 'A', 'device_class': 'current', 'state_class': 'measurement', 'decimal': 1},
 
     # AC/DC power
     'powerout': {'name': 'Power Output', 'unit': 'W', 'state_class': 'measurement', 'decimal': 1},
     'powerout_apparent': {'name': 'Apparent Power Output', 'unit': 'VA', 'state_class': 'measurement', 'decimal': 1},
     'ac_charge_power': {'name': 'AC Charge Power', 'unit': 'W', 'state_class': 'measurement', 'decimal': 1},
-    'ac_charge_va': {'name': 'AC Charge Apparent Power', 'unit': 'VA', 'state_class': 'measurement', 'decimal': 1},
+    # 'ac_charge_va': {'name': 'AC Charge Apparent Power', 'unit': 'VA', 'state_class': 'measurement', 'decimal': 1},
 
     # Battery and bus
     'battery_voltage': {'name': 'Battery Voltage', 'unit': 'V', 'device_class': 'voltage', 'state_class': 'measurement', 'decimal': 1},
     'battery_soc': {'name': 'Battery State of Charge', 'unit': '%', 'device_class': 'battery', 'state_class': 'measurement', 'decimal': 1},
-    'bus_voltage': {'name': 'Bus Voltage', 'unit': 'V', 'device_class': 'voltage', 'decimal': 1},
+    # 'bus_voltage': {'name': 'Bus Voltage', 'unit': 'V', 'device_class': 'voltage', 'decimal': 1},
 
     # Grid and output
     'grid_volt': {'name': 'Grid Voltage', 'unit': 'V', 'device_class': 'voltage', 'state_class': 'measurement', 'decimal': 1},
@@ -60,17 +60,17 @@ SENSOR_CONFIGS = {
     'output_freq': {'name': 'Output Frequency', 'unit': 'Hz', 'state_class': 'measurement', 'decimal': 1},
 
     # Temperatures
-    'output_dc_voltage': {'name': 'Output DC Voltage', 'unit': 'V', 'device_class': 'voltage', 'state_class': 'measurement', 'decimal': 1},
+    # 'output_dc_voltage': {'name': 'Output DC Voltage', 'unit': 'V', 'device_class': 'voltage', 'state_class': 'measurement', 'decimal': 1},
     'inverter_temp': {'name': 'Inverter Temperature', 'unit': '°C', 'device_class': 'temperature', 'state_class': 'measurement', 'decimal': 1},
     'dcdc_temp': {'name': 'DC-DC Temperature', 'unit': '°C', 'device_class': 'temperature', 'state_class': 'measurement', 'decimal': 1},
 
     # Load and battery voltages
     'load_percent': {'name': 'Load Percentage', 'unit': '%', 'state_class': 'measurement', 'decimal': 1},
-    'bat_s_voltage': {'name': 'Battery S Voltage', 'unit': 'V', 'decimal': 1},
-    'bat_dsp_voltage': {'name': 'Battery DSP Voltage', 'unit': 'V', 'decimal': 1},
+    # 'bat_s_voltage': {'name': 'Battery S Voltage', 'unit': 'V', 'decimal': 1},
+    # 'bat_dsp_voltage': {'name': 'Battery DSP Voltage', 'unit': 'V', 'decimal': 1},
 
     # Work time
-    'time_total': {'name': 'Total Work Time', 'unit': 's', 'decimal': 1},
+    # 'time_total': {'name': 'Total Work Time', 'unit': 's', 'decimal': 1},
 
     # Currents and temps
     'buck1_temp': {'name': 'Buck1 Temperature', 'unit': '°C', 'device_class': 'temperature', 'decimal': 1},
@@ -80,7 +80,7 @@ SENSOR_CONFIGS = {
 
     # AC input
     'ac_input_power': {'name': 'AC Input Power', 'unit': 'W', 'state_class': 'measurement', 'decimal': 1},
-    'ac_input_va': {'name': 'AC Input Apparent Power', 'unit': 'VA', 'state_class': 'measurement', 'decimal': 1},
+    # 'ac_input_va': {'name': 'AC Input Apparent Power', 'unit': 'VA', 'state_class': 'measurement', 'decimal': 1},
 
     # Faults and warnings
     'fault_bit': {'name': 'Fault Bit', 'unit': None, 'decimal': 1},
@@ -89,16 +89,16 @@ SENSOR_CONFIGS = {
     'warning_code': {'name': 'Warning Code', 'unit': None, 'decimal': 1},
 
     # Device info and flags
-    'device_type_code': {'name': 'Device Type Code', 'unit': None, 'decimal': 1},
-    'check_step': {'name': 'Check Step', 'unit': None, 'decimal': 1},
-    'production_mode': {'name': 'Production Line Mode', 'unit': None, 'decimal': 1},
-    'constant_power_ok': {'name': 'Constant Power OK', 'unit': None, 'decimal': 1},
+    # 'device_type_code': {'name': 'Device Type Code', 'unit': None, 'decimal': 1},
+    # 'check_step': {'name': 'Check Step', 'unit': None, 'decimal': 1},
+    # 'production_mode': {'name': 'Production Line Mode', 'unit': None, 'decimal': 1},
+    # 'constant_power_ok': {'name': 'Constant Power OK', 'unit': None, 'decimal': 1},
 
     # Energy counters
     'epv1_today': {'name': 'PV1 Energy Today', 'unit': 'kWh', 'state_class': 'total_increasing', 'decimal': 1},
     'epv1_total': {'name': 'PV1 Energy Total', 'unit': 'kWh', 'state_class': 'total_increasing', 'decimal': 1},
-    'epv2_today': {'name': 'PV2 Energy Today', 'unit': 'kWh', 'state_class': 'total_increasing', 'decimal': 1},
-    'epv2_total': {'name': 'PV2 Energy Total', 'unit': 'kWh', 'state_class': 'total_increasing', 'decimal': 1},
+    # 'epv2_today': {'name': 'PV2 Energy Today', 'unit': 'kWh', 'state_class': 'total_increasing', 'decimal': 1},
+    # 'epv2_total': {'name': 'PV2 Energy Total', 'unit': 'kWh', 'state_class': 'total_increasing', 'decimal': 1},
     'eac_charge_today': {'name': 'AC Charge Energy Today', 'unit': 'kWh', 'state_class': 'total_increasing', 'decimal': 1},
     'eac_charge_total': {'name': 'AC Charge Energy Total', 'unit': 'kWh', 'state_class': 'total_increasing', 'decimal': 1},
     'ebat_discharge_today': {'name': 'Battery Discharge Energy Today', 'unit': 'kWh', 'state_class': 'total_increasing', 'decimal': 1},
@@ -109,9 +109,9 @@ SENSOR_CONFIGS = {
     # Charge/discharge
     'ac_charge_current': {'name': 'AC Charge Current', 'unit': 'A', 'device_class': 'current', 'decimal': 1},
     'ac_discharge_power': {'name': 'AC Discharge Power', 'unit': 'W', 'decimal': 1},
-    'ac_discharge_va': {'name': 'AC Discharge Apparent Power', 'unit': 'VA', 'decimal': 1},
+    # 'ac_discharge_va': {'name': 'AC Discharge Apparent Power', 'unit': 'VA', 'decimal': 1},
     'bat_discharge_power': {'name': 'Battery Discharge Power', 'unit': 'W', 'decimal': 1},
-    'bat_discharge_va': {'name': 'Battery Discharge Apparent Power', 'unit': 'VA', 'decimal': 1},
+    # 'bat_discharge_va': {'name': 'Battery Discharge Apparent Power', 'unit': 'VA', 'decimal': 1},
     'battery_power': {'name': 'Battery Power', 'unit': 'W', 'decimal': 1},
 
     # Misc
