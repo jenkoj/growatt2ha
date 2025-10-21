@@ -12,6 +12,7 @@ from pymodbus.client import ModbusSerialClient
 MQTT_BROKER = os.getenv('MQTT_BROKER', '10.10.40.141')
 MQTT_PORT = int(os.getenv('MQTT_PORT', '1883'))
 MQTT_TOPIC_PREFIX = os.getenv('MQTT_TOPIC_PREFIX', 'homeassistant/sensor/growatt')
+MQTT_COMMAND_TOPIC = os.getenv('MQTT_COMMAND_TOPIC', 'growatt/command')
 MQTT_USERNAME = os.getenv('MQTT_USERNAME') or None
 MQTT_PASSWORD = os.getenv('MQTT_PASSWORD') or None
 
@@ -287,15 +288,298 @@ def read_growatt(modbus_client) -> dict:
         # "eop_discharge_today": ((r[85] << 16) | r[86]) * 0.1,
         # "eop_discharge_total": ((r[87] << 16) | r[88]) * 0.1,
 
-        # 90 Parallel systems
+            # 90 Parallel systems
         #"parallel_charge_current": r[90] * 0.1
     }
      
-
     # Round all numeric values
     values = {k: round(v, 2) if isinstance(v, (int, float)) else v for k, v in values.items()}
 
     return values
+
+
+# Writable register configuration
+WRITABLE_REGISTERS = {
+    # Register 0: Output Source Priority (Holding Register 0)
+    # 'output_source_priority': {
+    #     'register': 0,
+    #     'type': 'holding',
+    #     'name': 'Output Source Priority',
+    #     'device_type': 'select',
+    #     'options': ['Solar-Battery-Grid', 'Solar-Grid-Battery', 'SBU'],
+    #     'values': [0, 1, 2],
+    #     'decimal': 1
+    # },
+    
+    # # Register 1: Charger Source Priority (Holding Register 1)
+    # 'charger_source_priority': {
+    #     'register': 1,
+    #     'type': 'holding',
+    #     'name': 'Charger Source Priority',
+    #     'device_type': 'select',
+    #     'options': ['Solar-Grid', 'Solar-Only', 'Solar-Grid-Hybrid'],
+    #     'values': [0, 1, 2],
+    #     'decimal': 1
+    # },
+    
+    # # Register 2: Maximum AC Charging Current (Holding Register 2)
+    # 'max_ac_charge_current': {
+    #     'register': 2,
+    #     'type': 'holding',
+    #     'name': 'Max AC Charge Current',
+    #     'device_type': 'number',
+    #     'unit': 'A',
+    #     'min': 0,
+    #     'max': 60,
+    #     'step': 2,
+    #     'decimal': 1
+    # },
+    
+    # # Register 3: Maximum Charging Current (Holding Register 3)
+    # 'max_charge_current': {
+    #     'register': 3,
+    #     'type': 'holding',
+    #     'name': 'Max Charge Current',
+    #     'device_type': 'number',
+    #     'unit': 'A',
+    #     'min': 10,
+    #     'max': 100,
+    #     'step': 2,
+    #     'decimal': 1
+    # },
+    
+    # # Register 4: Battery Type (Holding Register 4)
+    # 'battery_type': {
+    #     'register': 4,
+    #     'type': 'holding',
+    #     'name': 'Battery Type',
+    #     'device_type': 'select',
+    #     'options': ['AGM', 'Flooded', 'User-Defined'],
+    #     'values': [0, 1, 2],
+    #     'decimal': 1
+    # },
+    
+    # # Register 5: Shutdown Battery Voltage (Holding Register 5)
+    # 'shutdown_battery_voltage': {
+    #     'register': 5,
+    #     'type': 'holding',
+    #     'name': 'Shutdown Battery Voltage',
+    #     'device_type': 'number',
+    #     'unit': 'V',
+    #     'min': 40.0,
+    #     'max': 48.0,
+    #     'step': 0.1,
+    #     'decimal': 0.1
+    # },
+    
+    # # Register 6: Low DC Cut-off Voltage (Holding Register 6)
+    # 'low_dc_cutoff_voltage': {
+    #     'register': 6,
+    #     'type': 'holding',
+    #     'name': 'Low DC Cut-off Voltage',
+    #     'device_type': 'number',
+    #     'unit': 'V',
+    #     'min': 40.0,
+    #     'max': 48.0,
+    #     'step': 0.1,
+    #     'decimal': 0.1
+    # },
+    
+    # # Register 7: Bulk Charging Voltage (Holding Register 7)
+    # 'bulk_charge_voltage': {
+    #     'register': 7,
+    #     'type': 'holding',
+    #     'name': 'Bulk Charge Voltage',
+    #     'device_type': 'number',
+    #     'unit': 'V',
+    #     'min': 48.0,
+    #     'max': 58.4,
+    #     'step': 0.1,
+    #     'decimal': 0.1
+    # },
+    
+    # # Register 8: Float Charging Voltage (Holding Register 8)
+    # 'float_charge_voltage': {
+    #     'register': 8,
+    #     'type': 'holding',
+    #     'name': 'Float Charge Voltage',
+    #     'device_type': 'number',
+    #     'unit': 'V',
+    #     'min': 48.0,
+    #     'max': 58.4,
+    #     'step': 0.1,
+    #     'decimal': 0.1
+    # },
+    
+    # # Register 9: Enable/Disable Power Saving (Holding Register 9)
+    # 'power_saving_mode': {
+    #     'register': 9,
+    #     'type': 'holding',
+    #     'name': 'Power Saving Mode',
+    #     'device_type': 'switch',
+    #     'decimal': 1
+    # },
+    
+    # # register 22
+    'buzzer_enable': {
+        'register': 22,
+        'type': 'holding',
+        'name': 'Buzzer Enable',
+        'device_type': 'switch',
+    }
+}
+
+def create_ha_control_config(unique_id, config):
+    """Create Home Assistant MQTT discovery configuration for writable controls"""
+    device_type = config['device_type']
+    name = config['name']
+    
+    base_config = {
+        "unique_id": unique_id,
+        "name": name,
+        "command_topic": f"{MQTT_COMMAND_TOPIC}/{unique_id}/set",
+        "state_topic": f"{MQTT_COMMAND_TOPIC}/{unique_id}/state",
+        "device": DEVICE_INFO
+    }
+    
+    if device_type == 'switch':
+        base_config.update({
+            "payload_on": "1",
+            "payload_off": "0",
+            "state_on": "1",
+            "state_off": "0"
+        })
+        return f"homeassistant/switch/growatt/{unique_id}/config", base_config
+    
+    elif device_type == 'number':
+        base_config.update({
+            "min": config['min'],
+            "max": config['max'],
+            "step": config['step'],
+            "mode": "box"
+        })
+        if 'unit' in config:
+            base_config["unit_of_measurement"] = config['unit']
+        return f"homeassistant/number/growatt/{unique_id}/config", base_config
+    
+    elif device_type == 'select':
+        base_config.update({
+            "options": config['options']
+        })
+        return f"homeassistant/select/growatt/{unique_id}/config", base_config
+    
+    return None, None
+
+
+
+def write_modbus_register(modbus_client, register_id, value):
+    """Write a value to a Modbus register"""
+    try:
+        config = WRITABLE_REGISTERS[register_id]
+        register_addr = config['register']
+        register_type = config['type']
+        
+        # Convert value based on decimal multiplier
+        modbus_value = int(value / config['decimal'])
+        
+        if register_type == 'holding':
+            result = modbus_client.write_register(register_addr, modbus_value, device_id=MODBUS_SLAVE_ID)
+        else:
+            raise ValueError(f"Unsupported register type: {register_type}")
+        
+        if result.isError():
+            raise RuntimeError(f"Modbus write error: {result}")
+        
+        print(f"Successfully wrote {value} to register {register_addr} ({register_id})")
+        return True
+        
+    except Exception as e:
+        print(f"Error writing to register {register_id}: {e}")
+        return False
+
+
+def on_mqtt_message(client, userdata, msg):
+    """Handle incoming MQTT command messages"""
+    try:
+        topic_parts = msg.topic.split('/')
+        if len(topic_parts) >= 3 and topic_parts[-1] == 'set':
+            register_id = topic_parts[-2]
+            
+            if register_id in WRITABLE_REGISTERS:
+                config = WRITABLE_REGISTERS[register_id]
+                value_str = msg.payload.decode('utf-8')
+                
+                # Handle different device types
+                if config['device_type'] == 'select':
+                    # Convert option name to value
+                    if value_str in config['options']:
+                        option_index = config['options'].index(value_str)
+                        value = config['values'][option_index]
+                    else:
+                        print(f"Invalid option '{value_str}' for {register_id}")
+                        return
+                        
+                elif config['device_type'] in ['number', 'switch']:
+                    try:
+                        value = float(value_str)
+                    except ValueError:
+                        print(f"Invalid numeric value '{value_str}' for {register_id}")
+                        return
+                else:
+                    print(f"Unknown device type for {register_id}")
+                    return
+                
+                # Write to Modbus
+                modbus_client = userdata['modbus_client']
+                if write_modbus_register(modbus_client, register_id, value):
+                    # Publish state confirmation
+                    state_topic = f"{MQTT_COMMAND_TOPIC}/{register_id}/state"
+                    if config['device_type'] == 'select':
+                        client.publish(state_topic, value_str, retain=True)
+                    else:
+                        client.publish(state_topic, str(value), retain=True)
+                        
+    except Exception as e:
+        print(f"Error processing MQTT message: {e}")
+
+
+def publish_control_discovery(mqtt_client):
+    """Publish Home Assistant discovery configs for writable controls"""
+    for register_id, config in WRITABLE_REGISTERS.items():
+        unique_id = f"growatt_{register_id}"
+        topic, discovery_config = create_ha_control_config(unique_id, config)
+        
+        if topic and discovery_config:
+            mqtt_client.publish(topic, json.dumps(discovery_config), retain=True)
+            print(f"Published control discovery for {register_id}")
+
+
+def read_current_settings(modbus_client):
+    """Read current settings from holding registers and publish to MQTT"""
+    try:
+        # Read holding registers (typically 0-20 for settings)
+        result = modbus_client.read_holding_registers(address=0, count=20, device_id=MODBUS_SLAVE_ID)
+        if result.isError():
+            print(f"Error reading holding registers: {result}")
+            return {}
+        
+        settings = {}
+        for register_id, config in WRITABLE_REGISTERS.items():
+            register_addr = config['register']
+            if register_addr < len(result.registers):
+                raw_value = result.registers[register_addr]
+                value = raw_value * config['decimal']
+                settings[register_id] = {
+                    'raw': raw_value,
+                    'value': value,
+                    'config': config
+                }
+        
+        return settings
+        
+    except Exception as e:
+        print(f"Error reading current settings: {e}")
+        return {}
 
 
 def publish_to_home_assistant(mqtt_client, values, discovery_sent):
@@ -349,6 +633,10 @@ def main():
     # Initialize MQTT client
     mqtt_client = mqtt.Client(client_id="growatt_modbus_ha")
     
+    # Set up MQTT message handling for commands
+    mqtt_client.on_message = on_mqtt_message
+    mqtt_client.user_data_set({'modbus_client': modbus_client})
+    
     # Set MQTT credentials if required
     if MQTT_USERNAME and MQTT_PASSWORD:
         mqtt_client.username_pw_set(MQTT_USERNAME, MQTT_PASSWORD)
@@ -358,6 +646,11 @@ def main():
     mqtt_client.connect(MQTT_BROKER, MQTT_PORT, 60)
     mqtt_client.loop_start()
     
+    # Subscribe to command topics
+    command_topic = f"{MQTT_COMMAND_TOPIC}/+/set"
+    mqtt_client.subscribe(command_topic)
+    print(f"Subscribed to command topic: {command_topic}")
+    
     # Connect to Modbus device
     print(f"Connecting to Modbus device at {MODBUS_PORT}...")
     if not modbus_client.connect():
@@ -365,6 +658,7 @@ def main():
     
     print("Starting Growatt Modbus to Home Assistant bridge...")
     discovery_sent = False
+    control_discovery_sent = False
     
     try:
         while True:
@@ -375,14 +669,44 @@ def main():
                 # Publish to Home Assistant
                 discovery_sent = publish_to_home_assistant(mqtt_client, values, discovery_sent)
                 
+                # Publish control discovery (only once)
+                if not control_discovery_sent:
+                    publish_control_discovery(mqtt_client)
+                    control_discovery_sent = True
+                
+                # Read and publish current settings periodically
+                current_settings = read_current_settings(modbus_client)
+                for register_id, setting in current_settings.items():
+                    config = setting['config']
+                    value = setting['value']
+                    
+                    # Publish current state
+                    state_topic = f"{MQTT_COMMAND_TOPIC}/{register_id}/state"
+                    if config['device_type'] == 'select':
+                        # Find the option name for the current value
+                        if 'values' in config:
+                            try:
+                                value_index = config['values'].index(int(setting['raw']))
+                                option_name = config['options'][value_index]
+                                mqtt_client.publish(state_topic, option_name, retain=True)
+                            except (ValueError, IndexError):
+                                mqtt_client.publish(state_topic, str(setting['raw']), retain=True)
+                        else:
+                            mqtt_client.publish(state_topic, str(setting['raw']), retain=True)
+                    else:
+                        mqtt_client.publish(state_topic, str(value), retain=True)
+                
                 # Optional: print values for debugging
-                print(f"Values: {json.dumps(values, indent=2)}")
+                print(f"Sensor Values: {len(values)} published")
+                if current_settings:
+                    print(f"Settings: {len(current_settings)} published")
                 
             except Exception as e:
                 print(f"Error in main loop: {e}")
                 discovery_sent = False  # Retry discovery on next successful read
+                control_discovery_sent = False
             
-            time.sleep(1)
+            time.sleep(10)  # Increased interval since we're doing more work
             
     except KeyboardInterrupt:
         print("\nShutting down...")

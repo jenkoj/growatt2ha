@@ -2,7 +2,7 @@ version: '3.8'
 services:
   growatt2ha:
     build: .
-    container_name: growatt2ha
+    container_name: growatt2ha:0.0.1
     restart: unless-stopped
     group_add:
       - dialout
@@ -13,6 +13,8 @@ services:
       - MQTT_PORT=1883
       - MQTT_USERNAME=
       - MQTT_PASSWORD=
+      - MQTT_TOPIC_PREFIX=homeassistant/sensor/growatt
+      - MQTT_COMMAND_TOPIC=growatt/command
       - MODBUS_PORT=/dev/ttyUSB0
       - MODBUS_SLAVE_ID=1
     privileged: true  # Required for serial port access
