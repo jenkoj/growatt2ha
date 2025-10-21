@@ -426,6 +426,7 @@ WRITABLE_REGISTERS = {
         'type': 'holding',
         'name': 'Buzzer Enable',
         'device_type': 'switch',
+        'decimal': 1 
     }
 }
 
@@ -494,7 +495,7 @@ def write_modbus_register(modbus_client, register_id, value):
         return True
         
     except Exception as e:
-        print(f"Error writing to register {register_id}: {e}")
+        print(f"Error writing to register `{register_id}`: {e}")
         return False
 
 
