@@ -502,6 +502,7 @@ def on_mqtt_message(client, userdata, msg):
     """Handle incoming MQTT command messages"""
     try:
         topic_parts = msg.topic.split('/')
+        print(f"Received MQTT message on topic: {msg.topic} with payload: {msg.payload}")
         if len(topic_parts) >= 3 and topic_parts[-1] == 'set':
             register_id = topic_parts[-2]
             
