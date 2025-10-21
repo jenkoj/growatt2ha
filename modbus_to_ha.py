@@ -539,6 +539,8 @@ def on_mqtt_message(client, userdata, msg):
                         client.publish(state_topic, value_str, retain=True)
                     else:
                         client.publish(state_topic, str(value), retain=True)
+            else:
+                print(f"Unknown register ID in MQTT message: {register_id}")
                         
     except Exception as e:
         print(f"Error processing MQTT message: {e}")
@@ -547,8 +549,7 @@ def on_mqtt_message(client, userdata, msg):
 def publish_control_discovery(mqtt_client):
     """Publish Home Assistant discovery configs for writable controls"""
     for register_id, config in WRITABLE_REGISTERS.items():
-        unique_id = f"growatt_{register_id}"
-        topic, discovery_config = create_ha_control_config(unique_id, config)
+        topic, discovery_config = create_ha_control_config(register_id, config)
         
         if topic and discovery_config:
             mqtt_client.publish(topic, json.dumps(discovery_config), retain=True)
