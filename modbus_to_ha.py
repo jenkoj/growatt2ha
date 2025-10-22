@@ -491,7 +491,7 @@ def write_modbus_register(modbus_client, register_id, value):
         if result.isError():
             raise RuntimeError(f"Modbus write error: {result}")
         
-        print(f"Successfully wrote {value} to register {register_addr} ({register_id})")
+        print(f"Successfully wrote {modbus_value} to register {register_addr} ({register_id})")
         return True
         
     except Exception as e:
@@ -561,15 +561,18 @@ def read_current_settings(modbus_client):
     """Read current settings from holding registers and publish to MQTT"""
     try:
         # Read holding registers (typically 0-20 for settings)
+        print("Trying to read current settings from holding registers...")
         result = modbus_client.read_holding_registers(address=0, count=20, device_id=MODBUS_SLAVE_ID)
         if result.isError():
             print(f"Error reading holding registers: {result}")
             return {}
-        
+        print(f"Successfully read {len(result.registers)} holding registers for current settings.")
         settings = {}
         for register_id, config in WRITABLE_REGISTERS.items():
+            print(f"Processing setting for register ID: {register_id}")
             register_addr = config['register']
             if register_addr < len(result.registers):
+                print(f"Raw value for {register_id}: {result.registers[register_addr]}")
                 raw_value = result.registers[register_addr]
                 value = raw_value * config['decimal']
                 settings[register_id] = {
