@@ -301,6 +301,13 @@ def read_growatt(modbus_client) -> dict:
 # Writable register configuration
 WRITABLE_REGISTERS = {
     # Register 0: Output Source Priority (Holding Register 0)
+    'output_enable': {
+        'register': 0,
+        'type': 'holding',
+        'name': 'Output Enable',
+        'device_type': 'inverse_switch',
+        'decimal': 1
+    },
     # 'output_source_priority': {
     #     'register': 0,
     #     'type': 'holding',
@@ -449,6 +456,15 @@ def create_ha_control_config(unique_id, config):
             "payload_off": "0",
             "state_on": "1",
             "state_off": "0"
+        })
+        return f"homeassistant/switch/growatt/{unique_id}/config", base_config
+    
+    if device_type == 'inverse_switch':
+        base_config.update({
+            "payload_on": "0",
+            "payload_off": "1",
+            "state_on": "0",
+            "state_off": "1"
         })
         return f"homeassistant/switch/growatt/{unique_id}/config", base_config
     
