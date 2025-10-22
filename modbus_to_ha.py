@@ -562,7 +562,7 @@ def read_current_settings(modbus_client):
     try:
         # Read holding registers (typically 0-20 for settings)
         print("Trying to read current settings from holding registers...")
-        result = modbus_client.read_holding_registers(address=0, count=20, device_id=MODBUS_SLAVE_ID)
+        result = modbus_client.read_holding_registers(address=0, count=30, device_id=MODBUS_SLAVE_ID)
         if result.isError():
             print(f"Error reading holding registers: {result}")
             return {}
