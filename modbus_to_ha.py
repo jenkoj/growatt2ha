@@ -423,7 +423,7 @@ WRITABLE_REGISTERS = {
         'min': 10,
         'max': 100.0,
         'step': 1,
-        'decimal': 1
+        'decimal': 0.1
     },
 
     'low_battery_cutoff_point': {
@@ -435,7 +435,7 @@ WRITABLE_REGISTERS = {
         'min': 5,
         'max': 100,
         'step': 1,
-        'decimal': 1
+        'decimal': 0.1
     }, 
     
     'grid_to_battery_point': {
@@ -447,7 +447,7 @@ WRITABLE_REGISTERS = {
         'min': 5,
         'max': 100,
         'step': 1,
-        'decimal': 1
+        'decimal': 0.1
     },
 
 
