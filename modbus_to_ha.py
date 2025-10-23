@@ -537,7 +537,7 @@ def on_mqtt_message(client, userdata, msg):
                         print(f"Invalid option '{value_str}' for {register_id}")
                         return
                         
-                elif config['device_type'] in ['number', 'switch']:
+                elif config['device_type'] in ['number', 'switch', 'inverse_switch']:
                     try:
                         value = float(value_str)
                     except ValueError:
