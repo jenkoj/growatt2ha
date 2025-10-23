@@ -427,7 +427,7 @@ WRITABLE_REGISTERS = {
     },
 
     'low_battery_cutoff_point': {
-        'register': 37,
+        'register': 82,
         'type': 'holding',
         'name': 'Low Battery Cutoff Percentage',
         'device_type': 'number',
