@@ -305,7 +305,9 @@ WRITABLE_REGISTERS = {
         'register': 0,
         'type': 'holding',
         'name': 'Output Enable',
-        'device_type': 'inverse_switch',
+        'device_type': 'switch',
+        'on_value': 256,
+        'off_value': 0,
         'decimal': 1
     },
     # 'output_source_priority': {
@@ -433,7 +435,9 @@ WRITABLE_REGISTERS = {
         'type': 'holding',
         'name': 'Buzzer Enable',
         'device_type': 'switch',
-        'decimal': 1 
+        'on_value': 1,
+        'off_value': 0,
+        'decimal': 1
     }
 }
 
@@ -452,19 +456,10 @@ def create_ha_control_config(unique_id, config):
     
     if device_type == 'switch':
         base_config.update({
-            "payload_on": "1",
-            "payload_off": "0",
-            "state_on": "1",
-            "state_off": "0"
-        })
-        return f"homeassistant/switch/growatt/{unique_id}/config", base_config
-    
-    if device_type == 'inverse_switch':
-        base_config.update({
-            "payload_on": "0",
-            "payload_off": "1",
-            "state_on": "0",
-            "state_off": "1"
+            "payload_on": config['value_on'],
+            "payload_off": config['value_off'],
+            "state_on": config['value_on'],
+            "state_off": config['value_off']
         })
         return f"homeassistant/switch/growatt/{unique_id}/config", base_config
     
@@ -536,8 +531,8 @@ def on_mqtt_message(client, userdata, msg):
                     else:
                         print(f"Invalid option '{value_str}' for {register_id}")
                         return
-                        
-                elif config['device_type'] in ['number', 'switch', 'inverse_switch']:
+
+                elif config['device_type'] in ['number', 'switch']:
                     try:
                         value = float(value_str)
                     except ValueError:
