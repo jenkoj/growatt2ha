@@ -310,6 +310,7 @@ WRITABLE_REGISTERS = {
         'value_off': 256,
         'decimal': 1
     },
+    
     'output_source_priority': {
         'register': 1,
         'type': 'holding',
@@ -320,7 +321,6 @@ WRITABLE_REGISTERS = {
         'decimal': 1
     },
     
-    # Register 1: Charger Source Priority (Holding Register 1)
     'charge_source_priority': {
         'register': 2,
         'type': 'holding',
@@ -329,9 +329,66 @@ WRITABLE_REGISTERS = {
         'options': ['pv-first', 'pv-grid', 'pv'],
         'values': [0, 1, 2],
         'decimal': 1
+    }, 
+    
+    'output_start': {
+        'register': 3,
+        'type': 'holding',
+        'name': 'Output Start Hour',
+        'device_type': 'number',
+        'unit': 'h',
+        'min': 0,
+        'max': 23,
+        'step': 1,
+        'decimal': 1
+    },  
+   
+    'output_end': {
+        'register': 4,
+        'type': 'holding',
+        'name': 'Output End Hour',
+        'device_type': 'number',
+        'unit': 'h',
+        'min': 0,
+        'max': 23,
+        'step': 1,
+        'decimal': 1
     },
     
-    # Register 34: Maximum Charging Current (Holding Register 3)
+    'charge_start': {
+        'register': 5,
+        'type': 'holding',
+        'name': 'Charge Start Hour',
+        'device_type': 'number',
+        'unit': 'h',
+        'min': 0,
+        'max': 23,
+        'step': 1,
+        'decimal': 1
+    },
+
+    'charge_end': {
+        'register': 6,
+        'type': 'holding',
+        'name': 'Charge End Hour',
+        'device_type': 'number',
+        'unit': 'h',
+        'min': 0,
+        'max': 23,
+        'step': 1,
+        'decimal': 1
+    },
+
+    'buzzer_enable': {
+        'register': 22,
+        'type': 'holding',
+        'name': 'Buzzer Enable',
+        'device_type': 'switch',
+        'value_on': 1,
+        'value_off': 0,
+        'decimal': 1
+    },
+
     'max_charge_current': {
         'register': 34,
         'type': 'holding',
@@ -343,7 +400,7 @@ WRITABLE_REGISTERS = {
         'step': 2,
         'decimal': 1
     },
-
+    
     # Register 38: Maximum AC Charging Current (Holding Register 2)
     'max_ac_charge_current': {
         'register': 38,
@@ -355,92 +412,45 @@ WRITABLE_REGISTERS = {
         'max': 10, # actual max is 100A
         'step': 2,
         'decimal': 1
-    },
-   
-
+    },  
     
-    # # Register 4: Battery Type (Holding Register 4)
-    # 'battery_type': {
-    #     'register': 4,
-    #     'type': 'holding',
-    #     'name': 'Battery Type',
-    #     'device_type': 'select',
-    #     'options': ['AGM', 'Flooded', 'User-Defined'],
-    #     'values': [0, 1, 2],
-    #     'decimal': 1
-    # },
-    
-    # # Register 5: Shutdown Battery Voltage (Holding Register 5)
-    # 'shutdown_battery_voltage': {
-    #     'register': 5,
-    #     'type': 'holding',
-    #     'name': 'Shutdown Battery Voltage',
-    #     'device_type': 'number',
-    #     'unit': 'V',
-    #     'min': 40.0,
-    #     'max': 48.0,
-    #     'step': 0.1,
-    #     'decimal': 0.1
-    # },
-    
-    # # Register 6: Low DC Cut-off Voltage (Holding Register 6)
-    # 'low_dc_cutoff_voltage': {
-    #     'register': 6,
-    #     'type': 'holding',
-    #     'name': 'Low DC Cut-off Voltage',
-    #     'device_type': 'number',
-    #     'unit': 'V',
-    #     'min': 40.0,
-    #     'max': 48.0,
-    #     'step': 0.1,
-    #     'decimal': 0.1
-    # },
-    
-    # # Register 7: Bulk Charging Voltage (Holding Register 7)
-    # 'bulk_charge_voltage': {
-    #     'register': 7,
-    #     'type': 'holding',
-    #     'name': 'Bulk Charge Voltage',
-    #     'device_type': 'number',
-    #     'unit': 'V',
-    #     'min': 48.0,
-    #     'max': 58.4,
-    #     'step': 0.1,
-    #     'decimal': 0.1
-    # },
-    
-    # # Register 8: Float Charging Voltage (Holding Register 8)
-    # 'float_charge_voltage': {
-    #     'register': 8,
-    #     'type': 'holding',
-    #     'name': 'Float Charge Voltage',
-    #     'device_type': 'number',
-    #     'unit': 'V',
-    #     'min': 48.0,
-    #     'max': 58.4,
-    #     'step': 0.1,
-    #     'decimal': 0.1
-    # },
-    
-    # # Register 9: Enable/Disable Power Saving (Holding Register 9)
-    # 'power_saving_mode': {
-    #     'register': 9,
-    #     'type': 'holding',
-    #     'name': 'Power Saving Mode',
-    #     'device_type': 'switch',
-    #     'decimal': 1
-    # },
-    
-    # # register 22
-    'buzzer_enable': {
-        'register': 22,
+    'battery_to_grid_point': {
+        'register': 37,
         'type': 'holding',
-        'name': 'Buzzer Enable',
-        'device_type': 'switch',
-        'value_on': 1,
-        'value_off': 0,
+        'name': 'Battery to Grid Percentage',
+        'device_type': 'number',
+        'unit': '%',
+        'min': 10,
+        'max': 100.0,
+        'step': 1,
         'decimal': 1
-    }
+    },
+
+    'low_battery_cutoff_point': {
+        'register': 37,
+        'type': 'holding',
+        'name': 'Low Battery Cutoff Percentage',
+        'device_type': 'number',
+        'unit': '%',
+        'min': 5,
+        'max': 100,
+        'step': 1,
+        'decimal': 1
+    }, 
+    
+    'grid_to_battery_point': {
+        'register': 95,
+        'type': 'holding',
+        'name': 'Grid to Battery Percentage',
+        'device_type': 'number',
+        'unit': '%',
+        'min': 5,
+        'max': 100,
+        'step': 1,
+        'decimal': 1
+    },
+
+
 }
 
 def create_ha_control_config(unique_id, config):
@@ -575,7 +585,9 @@ def read_current_settings(modbus_client):
     try:
         # Read holding registers (typically 0-40 for settings)
         print("Trying to read current settings from holding registers...")
-        result = modbus_client.read_holding_registers(address=0, count=40, device_id=MODBUS_SLAVE_ID)
+        result = modbus_client.read_holding_registers(address=0, count=96, device_id=MODBUS_SLAVE_ID)
+        # Read single register 95
+        # reg_95 = modbus_client.read_holding_registers(address=95, count=1, unit=MODBUS_SLAVE_ID).registers[0]
         if result.isError():
             print(f"Error reading holding registers: {result}")
             return {}
