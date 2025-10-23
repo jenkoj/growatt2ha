@@ -310,52 +310,54 @@ WRITABLE_REGISTERS = {
         'value_off': 256,
         'decimal': 1
     },
-    # 'output_source_priority': {
-    #     'register': 0,
-    #     'type': 'holding',
-    #     'name': 'Output Source Priority',
-    #     'device_type': 'select',
-    #     'options': ['Solar-Battery-Grid', 'Solar-Grid-Battery', 'SBU'],
-    #     'values': [0, 1, 2],
-    #     'decimal': 1
-    # },
+    'output_source_priority': {
+        'register': 1,
+        'type': 'holding',
+        'name': 'Output Source Priority',
+        'device_type': 'select',
+        'options': ['battery-first', 'pv-first', 'grid-first', 'pv-grid-first'],
+        'values': [0, 1, 2, 3],
+        'decimal': 1
+    },
     
-    # # Register 1: Charger Source Priority (Holding Register 1)
-    # 'charger_source_priority': {
-    #     'register': 1,
-    #     'type': 'holding',
-    #     'name': 'Charger Source Priority',
-    #     'device_type': 'select',
-    #     'options': ['Solar-Grid', 'Solar-Only', 'Solar-Grid-Hybrid'],
-    #     'values': [0, 1, 2],
-    #     'decimal': 1
-    # },
+    # Register 1: Charger Source Priority (Holding Register 1)
+    'charge_source_priority': {
+        'register': 2,
+        'type': 'holding',
+        'name': 'Charge Source Priority',
+        'device_type': 'select',
+        'options': ['pv-first', 'pv-grid', 'pv'],
+        'values': [0, 1, 2],
+        'decimal': 1
+    },
     
-    # # Register 2: Maximum AC Charging Current (Holding Register 2)
-    # 'max_ac_charge_current': {
-    #     'register': 2,
-    #     'type': 'holding',
-    #     'name': 'Max AC Charge Current',
-    #     'device_type': 'number',
-    #     'unit': 'A',
-    #     'min': 0,
-    #     'max': 60,
-    #     'step': 2,
-    #     'decimal': 1
-    # },
-    
-    # # Register 3: Maximum Charging Current (Holding Register 3)
-    # 'max_charge_current': {
-    #     'register': 3,
-    #     'type': 'holding',
-    #     'name': 'Max Charge Current',
-    #     'device_type': 'number',
-    #     'unit': 'A',
-    #     'min': 10,
-    #     'max': 100,
-    #     'step': 2,
-    #     'decimal': 1
-    # },
+    # Register 34: Maximum Charging Current (Holding Register 3)
+    'max_charge_current': {
+        'register': 34,
+        'type': 'holding',
+        'name': 'Max Charge Current',
+        'device_type': 'number',
+        'unit': 'A',
+        'min': 0,
+        'max': 100, # actual max is 180
+        'step': 2,
+        'decimal': 1
+    },
+
+    # Register 38: Maximum AC Charging Current (Holding Register 2)
+    'max_ac_charge_current': {
+        'register': 38,
+        'type': 'holding',
+        'name': 'Max AC Charge Current',
+        'device_type': 'number',
+        'unit': 'A',
+        'min': 0,
+        'max': 10, # actual max is 100A
+        'step': 2,
+        'decimal': 1
+    },
+   
+
     
     # # Register 4: Battery Type (Holding Register 4)
     # 'battery_type': {
