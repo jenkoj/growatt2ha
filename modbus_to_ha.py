@@ -306,8 +306,8 @@ WRITABLE_REGISTERS = {
         'type': 'holding',
         'name': 'Output Enable',
         'device_type': 'switch',
-        'on_value': 256,
-        'off_value': 0,
+        'value_on': 256,
+        'value_off': 0,
         'decimal': 1
     },
     # 'output_source_priority': {
@@ -435,8 +435,8 @@ WRITABLE_REGISTERS = {
         'type': 'holding',
         'name': 'Buzzer Enable',
         'device_type': 'switch',
-        'on_value': 1,
-        'off_value': 0,
+        'value_on': 1,
+        'value_off': 0,
         'decimal': 1
     }
 }
