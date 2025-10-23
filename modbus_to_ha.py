@@ -306,8 +306,8 @@ WRITABLE_REGISTERS = {
         'type': 'holding',
         'name': 'Output Enable',
         'device_type': 'switch',
-        'value_on': 256,
-        'value_off': 0,
+        'value_on': 0,
+        'value_off': 256,
         'decimal': 1
     },
     # 'output_source_priority': {
