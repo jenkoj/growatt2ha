@@ -18,6 +18,6 @@ services:
       - MQTT_COMMAND_TOPIC=growatt/command
       - MODBUS_PORT=/dev/ttyUSB0
       - MODBUS_SLAVE_ID=1
-      - LOG_LEVEL=DEBUG
-      - REFRESH_INTERVAL=10
+      - LOG_LEVEL=INFO
+      - REFRESH_INTERVAL=2
     privileged: true  # Required for serial port access
