@@ -3,6 +3,7 @@
 import os
 import time
 import json
+import logging
 from datetime import datetime
 import paho.mqtt.client as mqtt
 from pymodbus.client import ModbusSerialClient
@@ -19,6 +20,17 @@ MQTT_PASSWORD = os.getenv('MQTT_PASSWORD') or None
 # Modbus Configuration
 MODBUS_SLAVE_ID = int(os.getenv('MODBUS_SLAVE_ID', '1'))
 MODBUS_PORT = os.getenv('MODBUS_PORT', '/dev/ttyUSB0')
+
+# Logging Configuration
+LOG_LEVEL = os.getenv('LOG_LEVEL', 'INFO').upper()
+REFRESH_INTERVAL = int(os.getenv('REFRESH_INTERVAL', '5'))
+
+# Configure logging
+logging.basicConfig(
+    level=getattr(logging, LOG_LEVEL, logging.INFO),
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 
 # Home Assistant Discovery Configuration
 DEVICE_INFO = {
@@ -514,11 +526,11 @@ def write_modbus_register(modbus_client, register_id, value):
         if result.isError():
             raise RuntimeError(f"Modbus write error: {result}")
         
-        print(f"Successfully wrote {modbus_value} to register {register_addr} ({register_id})")
+        logger.info(f"Successfully wrote {modbus_value} to register {register_addr} ({register_id})")
         return True
         
     except Exception as e:
-        print(f"Error writing to register `{register_id}`: {e}")
+        logger.error(f"Error writing to register `{register_id}`: {e}")
         return False
 
 
@@ -526,7 +538,7 @@ def on_mqtt_message(client, userdata, msg):
     """Handle incoming MQTT command messages"""
     try:
         topic_parts = msg.topic.split('/')
-        print(f"Received MQTT message on topic: {msg.topic} with payload: {msg.payload}")
+        logger.debug(f"Received MQTT message on topic: {msg.topic} with payload: {msg.payload}")
         if len(topic_parts) >= 3 and topic_parts[-1] == 'set':
             register_id = topic_parts[-2]
             
@@ -541,17 +553,17 @@ def on_mqtt_message(client, userdata, msg):
                         option_index = config['options'].index(value_str)
                         value = config['values'][option_index]
                     else:
-                        print(f"Invalid option '{value_str}' for {register_id}")
+                        logger.warning(f"Invalid option '{value_str}' for {register_id}")
                         return
 
                 elif config['device_type'] in ['number', 'switch']:
                     try:
                         value = float(value_str)
                     except ValueError:
-                        print(f"Invalid numeric value '{value_str}' for {register_id}")
+                        logger.warning(f"Invalid numeric value '{value_str}' for {register_id}")
                         return
                 else:
-                    print(f"Unknown device type for {register_id}")
+                    logger.warning(f"Unknown device type for {register_id}")
                     return
                 
                 # Write to Modbus
@@ -564,10 +576,10 @@ def on_mqtt_message(client, userdata, msg):
                     else:
                         client.publish(state_topic, str(value), retain=True)
             else:
-                print(f"Unknown register ID in MQTT message: {register_id}")
+                logger.warning(f"Unknown register ID in MQTT message: {register_id}")
                         
     except Exception as e:
-        print(f"Error processing MQTT message: {e}")
+        logger.error(f"Error processing MQTT message: {e}")
 
 
 def publish_control_discovery(mqtt_client):
@@ -577,27 +589,27 @@ def publish_control_discovery(mqtt_client):
         
         if topic and discovery_config:
             mqtt_client.publish(topic, json.dumps(discovery_config), retain=True)
-            print(f"Published control discovery for {register_id}")
+            logger.info(f"Published control discovery for {register_id}")
 
 
 def read_current_settings(modbus_client):
     """Read current settings from holding registers and publish to MQTT"""
     try:
         # Read holding registers (typically 0-40 for settings)
-        print("Trying to read current settings from holding registers...")
+        logger.info("Trying to read current settings from holding registers...")
         result = modbus_client.read_holding_registers(address=0, count=96, device_id=MODBUS_SLAVE_ID)
         # Read single register 95
         # reg_95 = modbus_client.read_holding_registers(address=95, count=1, unit=MODBUS_SLAVE_ID).registers[0]
         if result.isError():
-            print(f"Error reading holding registers: {result}")
+            logger.error(f"Error reading holding registers: {result}")
             return {}
-        print(f"Successfully read {len(result.registers)} holding registers for current settings.")
+        logger.info(f"Successfully read {len(result.registers)} holding registers for current settings.")
         settings = {}
         for register_id, config in WRITABLE_REGISTERS.items():
-            print(f"Processing setting for register ID: {register_id}")
+            logger.debug(f"Processing setting for register ID: {register_id}")
             register_addr = config['register']
             if register_addr < len(result.registers):
-                print(f"Raw value for {register_id}: {result.registers[register_addr]}")
+                logger.debug(f"Raw value for {register_id}: {result.registers[register_addr]}")
                 raw_value = result.registers[register_addr]
                 value = raw_value * config['decimal']
                 settings[register_id] = {
@@ -609,7 +621,7 @@ def read_current_settings(modbus_client):
         return settings
         
     except Exception as e:
-        print(f"Error reading current settings: {e}")
+        logger.error(f"Error reading current settings: {e}")
         return {}
 
 
@@ -645,7 +657,7 @@ def publish_to_home_assistant(mqtt_client, values, discovery_sent):
                 retain=True
             )
     
-    print(f"Published {len(values)} sensors at {timestamp}")
+    logger.info(f"Published {len(values)} sensors at {timestamp}")
     return True
 
 
@@ -673,7 +685,7 @@ def main():
         mqtt_client.username_pw_set(MQTT_USERNAME, MQTT_PASSWORD)
     
     # Connect to MQTT broker
-    print(f"Connecting to MQTT broker at {MQTT_BROKER}:{MQTT_PORT}...")
+    logger.info(f"Connecting to MQTT broker at {MQTT_BROKER}:{MQTT_PORT}...")
     # mqtt_client.connect(MQTT_BROKER, MQTT_PORT, 60)
     mqtt_client.connect_async(MQTT_BROKER, MQTT_PORT, 60)
     mqtt_client.loop_start()
@@ -681,14 +693,14 @@ def main():
     # Subscribe to command topics
     command_topic = f"{MQTT_COMMAND_TOPIC}/+/set"
     mqtt_client.subscribe(command_topic)
-    print(f"Subscribed to command topic: {command_topic}")
+    logger.info(f"Subscribed to command topic: {command_topic}")
     
     # Connect to Modbus device
-    print(f"Connecting to Modbus device at {MODBUS_PORT}...")
+    logger.info(f"Connecting to Modbus device at {MODBUS_PORT}...")
     if not modbus_client.connect():
         raise ConnectionError("Modbus connection failed")
     
-    print("Starting Growatt Modbus to Home Assistant bridge...")
+    logger.info("Starting Growatt Modbus to Home Assistant bridge...")
     discovery_sent = False
     control_discovery_sent = False
     
@@ -733,25 +745,25 @@ def main():
                     else:
                         mqtt_client.publish(state_topic, str(value), retain=True)
                 
-                # Optional: print values for debugging
-                print(f"Sensor Values: {len(values)} published")
+                # Optional: log values for debugging
+                logger.debug(f"Sensor Values: {len(values)} published")
                 if current_settings:
-                    print(f"Settings: {len(current_settings)} published")
+                    logger.debug(f"Settings: {len(current_settings)} published")
                 
             except Exception as e:
-                print(f"Error in main loop: {e}")
+                logger.error(f"Error in main loop: {e}")
                 discovery_sent = False  # Retry discovery on next successful read
                 control_discovery_sent = False
             
-            time.sleep(5)  # Increased interval since we're doing more work
+            time.sleep(REFRESH_INTERVAL)
             
     except KeyboardInterrupt:
-        print("\nShutting down...")
+        logger.info("\nShutting down...")
     finally:
         modbus_client.close()
         mqtt_client.loop_stop()
         mqtt_client.disconnect()
-        print("Disconnected.")
+        logger.info("Disconnected.")
 
 
 if __name__ == "__main__":
