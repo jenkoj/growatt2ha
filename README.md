@@ -28,11 +28,14 @@ A Docker container that reads data from **Growatt SPF5000ES** inverter via Modbu
 - **Other Models**: any growatt inverter should be comptabile as long as config is updated
 
 ### RS485 Connection
-- **USB to RS485 Converter** (tested with cheap AliExpress converters) <img src="https://github.com/user-attachments/assets/4c804ff8-b593-48bc-bc3c-733b636428cc" width="40%">
-
-- **Wiring**: Connect to terminals **7 and 8** on the inverter (NOT 1 and 2 as manual suggests)
+- **USB to RS485 Converter** (tested with cheap AliExpress converters)
+- **Wiring**: connect to terminals **7 and 8** on the inverter (NOT 1 and 2 as manual suggests)
+  - Strip UTP, connect it to relvant port in inverter
   - Terminal 7: RS485 A
   - Terminal 8: RS485 B
+
+converter:
+<img src="https://github.com/user-attachments/assets/4c804ff8-b593-48bc-bc3c-733b636428cc" width="20%">
 
 ⚠️ **Important**: The official manual incorrectly states terminals 1 and 2 for RS485. Use terminals 7 and 8 instead.
 
