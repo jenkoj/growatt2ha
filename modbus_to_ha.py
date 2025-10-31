@@ -11,7 +11,7 @@ from loguru import logger
 
 
 # MQTT Configuration
-MQTT_BROKER = os.getenv('MQTT_BROKER', '10.10.40.141')
+MQTT_BROKER = os.getenv('MQTT_BROKER', 'localhost')
 MQTT_PORT = int(os.getenv('MQTT_PORT', '1883'))
 MQTT_TOPIC_PREFIX = os.getenv('MQTT_TOPIC_PREFIX', 'homeassistant/sensor/growatt')
 MQTT_COMMAND_TOPIC = os.getenv('MQTT_COMMAND_TOPIC', 'growatt/command')
