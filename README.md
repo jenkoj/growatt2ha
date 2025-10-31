@@ -1,12 +1,15 @@
 # Growatt to Home Assistant Bridge
 
-A Docker container that reads data from Growatt SPF5000ES inverter via Modbus RTU (RS485) and publishes it to Home Assistant using MQTT Discovery.
+A Docker container that reads data from Growatt SPF5000ES inverter via Modbus RTU (RS485) and publishes it to Home Assistant using MQTT Discovery. Also supports writing settings back to the inverter via MQTT commands.
 
 ## Features
 
+- **Bidirectional Communication**: Read sensor data AND write settings via MQTT
 - Direct Modbus RTU communication with Growatt inverter
-- Automatic Home Assistant MQTT discovery
+- Automatic Home Assistant MQTT discovery for sensors
+- Automatic Home Assistant control discovery (switches, numbers, selects)
 - All sensors configured with proper units and device classes
+- Writable parameters: charging priorities, current limits, voltage thresholds, etc.
 - Runs as a lightweight Docker container
 - Configurable via environment variables
 
