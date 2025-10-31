@@ -1,110 +1,213 @@
-# Growatt to Home Assistant Bridge
+# Growatt SPF5000ES to Home Assistant Bridge
 
-A Docker container that reads data from Growatt SPF5000ES inverter via Modbus RTU (RS485) and publishes it to Home Assistant using MQTT Discovery. Also supports writing settings back to the inverter via MQTT commands.
+A Docker container that reads data from **Growatt SPF5000ES** inverter via Modbus RTU (RS485) and publishes it to Home Assistant using MQTT Discovery. Also supports **bidirectional communication** - writing settings back to the inverter via MQTT commands.
+
+> **Note**: This implementation is specifically designed for the **SPF5000ES** model, but can be adapted for other Growatt inverters by modifying the register mappings in the code.
 
 ## Features
 
 - **Bidirectional Communication**: Read sensor data AND write settings via MQTT
-- Direct Modbus RTU communication with Growatt inverter
-- Automatic Home Assistant MQTT discovery for sensors
-- Automatic Home Assistant control discovery (switches, numbers, selects)
-- All sensors configured with proper units and device classes
-- Writable parameters: charging priorities, current limits, voltage thresholds, etc.
-- Runs as a lightweight Docker container
-- Configurable via environment variables
+- **Direct Modbus RTU** communication over RS485
+- **Automatic Home Assistant MQTT Discovery** for sensors and controls
+- **Configurable Logging** with Loguru (DEBUG, INFO, WARNING, ERROR levels)
+- **Configurable Refresh Rate** (recommended: 1-2 seconds on Raspberry Pi)
+- **Writable Parameters**:
+  - Output and Charger Source Priority
+  - AC and Battery Charging Current Limits
+  - Bulk and Float Charging Voltages
+  - Battery Type Selection
+  - Power Saving Mode
+- **Home Assistant Controls**: Automatic discovery of switches, number inputs, and select dropdowns
+- **Production Ready**: Lightweight Docker container with proper error handling
+- **Environment Variable Configuration**: No code changes needed for deployment
+
+## Hardware Requirements
+
+### Inverter Compatibility
+- **Primary**: Growatt SPF5000ES (tested and verified)
+- **Other Models**: any growatt inverter should be comptabile as long as config is updated
+
+### RS485 Connection
+- **USB to RS485 Converter** (tested with cheap AliExpress converters)
+- **Wiring**: Connect to terminals **7 and 8** on the inverter (NOT 1 and 2 as manual suggests)
+  - Terminal 7: RS485 A
+  - Terminal 8: RS485 B
+
+⚠️ **Important**: The official manual incorrectly states terminals 1 and 2 for RS485. Use terminals 7 and 8 instead.
+
+### Tested Hardware
+- **Raspberry Pi 3B+** (achieves 1-2 second refresh rates)
+- **USB/RS485 Converter** from AliExpress
+
+## Documentation & References
+
+### Official Documentation
+- **SPF5000ES Manual**: [PDF Link](https://autosolar.es/pdf/manual-spf-3500-5000.pdf) (Note: RS485 wiring info is incorrect)
+- **Modbus Protocol**: [OffGrid Modbus Protocol V0.14](https://www.amosplanet.org/wp-content/uploads/2022/05/OffGrid-Modbus-RS485RS232-RTU-Protocol-V0.14-20210420.pdf)
+
+### Inspiration & Credits
+This project was inspired by and builds upon:
+- [rodrigojfernandez/Growatt_SPF5000ES_HomeAssistant](https://github.com/rodrigojfernandez/Growatt_SPF5000ES_HomeAssistant) - Correct RS485 wiring info
+- [Performance20/growatt2mqtt](https://github.com/Performance20/growatt2mqtt) - Original concept
+- [nygma2004/growatt2mqtt](https://github.com/nygma2004/growatt2mqtt) - Additional inspiration
 
 ## Quick Start
 
 ### Using Docker Compose (Recommended)
 
-1. Edit `docker-compose.yml` to match your configuration:
-   - Update `/dev/ttyUSB0` to your RS485 device
+1. Clone this repository or download the files
+2. Edit `docker-compose.yml` to match your configuration:
+   - Update `/dev/ttyUSB0` to your RS485 device path
    - Set your MQTT broker IP/hostname
    - Add MQTT credentials if needed
+   - Adjust `LOG_LEVEL` and `REFRESH_INTERVAL` as needed
+   - Uncomment `mqtt` service if you dont have mqtt broker running already
 
-2. Run:
+3. Run:
+
 ```bash
 docker-compose up -d
 ```
 
-### Using Docker CLI
+### Python Minimal Working Example (useful for debug only)
 
-Build the image:
-```bash
-docker build -t growatt2ha .
+Install modbus and mqtt library:
+```python
+pip install -r requirements.txt
 ```
 
-Run the container:
-```bash
-docker run -d \
-  --name growatt2ha \
-  --device /dev/ttyUSB0:/dev/ttyUSB0 \
-  --privileged \
-  -e MQTT_BROKER=10.10.40.141 \
-  -e MQTT_PORT=1883 \
-  -e MODBUS_PORT=/dev/ttyUSB0 \
-  --restart unless-stopped \
-  growatt2ha
+Run script
+```python
+python3 modbus_to_ha.p
 ```
+
 
 ## Configuration
 
-Environment variables:
+### Environment Variables
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `MQTT_BROKER` | `10.10.40.141` | MQTT broker hostname/IP |
+| `MQTT_BROKER` | `localhost` | MQTT broker hostname/IP |
 | `MQTT_PORT` | `1883` | MQTT broker port |
 | `MQTT_USERNAME` | - | MQTT username (optional) |
 | `MQTT_PASSWORD` | - | MQTT password (optional) |
-| `MQTT_TOPIC_PREFIX` | `homeassistant/sensor/growatt` | MQTT topic prefix |
-| `MODBUS_PORT` | `/dev/ttyUSB0` | RS485 serial port |
-| `MODBUS_SLAVE_ID` | `1` | Modbus slave ID |
+| `MQTT_TOPIC_PREFIX` | `homeassistant/sensor/growatt` | MQTT topic prefix for sensors |
+| `MQTT_COMMAND_TOPIC` | `growatt/command` | MQTT topic prefix for commands |
+| `MODBUS_PORT` | `/dev/ttyUSB0` | RS485 serial port device |
+| `MODBUS_SLAVE_ID` | `1` | Modbus slave ID (usually 1) |
+| `LOG_LEVEL` | `INFO` | Logging level: DEBUG, INFO, WARNING, ERROR |
+| `REFRESH_INTERVAL` | `5` | Data refresh interval in seconds (1-2 for Pi) |
 
-## Sensors
+### Log Levels
 
-The following sensors are automatically created in Home Assistant:
+- **DEBUG**: Detailed MQTT messages, raw register values, processing info
+- **INFO**: Connection status, sensor counts, startup/shutdown messages  
+- **WARNING**: Invalid values, unknown registers, minor issues
+- **ERROR**: Connection failures, Modbus errors, critical issues
 
-- PV Status
-- Fault Code / Warning Code
-- PV Power Output
-- Power Input/Output
-- Battery Power, Voltage, SoC
-- Battery Charge/Discharge Power & Current
-- Grid Voltage & Frequency
-- Inverter & DC-DC Temperature
-- Various current and voltage readings
+## Home Assistant Integration
 
-## Requirements
+### Automatic Discovery
 
-- Growatt inverter with RS485 port
-- USB to RS485 adapter
-- MQTT broker (e.g., Mosquitto)
-- Home Assistant with MQTT integration
+The bridge automatically creates the following in Home Assistant:
 
-## Logs
+#### Sensors (Read-Only)
+- **System Status**: Current operating mode
+- **Fault/Warning Codes**: Error diagnostics
+- **PV Measurements**: Voltage, current, power from solar panels
+- **Battery Metrics**: SoC, voltage, charge/discharge power and current
+- **Grid Information**: Voltage, frequency, grid tie status
+- **Power Flow**: Input/output power, AC charging power
+- **Temperature**: Inverter and DC-DC converter temperatures
+- **Various Currents**: Load, battery, charging currents
 
-View logs:
+#### Controls (Read/Write)
+- **Output Source Priority**: Solar-Battery-Grid / Solar-Grid-Battery / SBU
+- **Charger Source Priority**: Solar-Grid / Solar-Only / Solar-Grid-Hybrid
+- **AC Charging Current**: 2-60A limit adjustment
+- **Battery Charging Current**: 10-120A limit adjustment  
+- **Battery Voltage Thresholds**: Cut-off, bulk charge, float charge voltages
+- **Battery Type**: User-defined settings
+- **Power Saving Mode**: Enable/disable power saving
+
+### MQTT Topics
+
+#### Sensor Data (Published by bridge)
+```
+homeassistant/sensor/growatt/{sensor_name}/state
+```
+
+#### Commands (Subscribed by bridge)
+```
+growatt/command/{setting_name}/set
+```
+
+#### Discovery (Auto-published)
+```
+homeassistant/{device_type}/growatt/{unique_id}/config
+```
+
+## Monitoring & Troubleshooting
+
+### Viewing Logs
+
+Docker Compose:
 ```bash
 docker-compose logs -f
 ```
 
-Or:
+Docker CLI:
 ```bash
 docker logs -f growatt2ha
 ```
 
-## Troubleshooting
+### Common Issues
 
 **Serial port access issues:**
-- Ensure the device path is correct (`ls -la /dev/ttyUSB*`)
-- Check that the container has `privileged: true` or proper device access
-- On Linux, add user to `dialout` group on host
+
+- Ensure the device path is correct: `ls -la /dev/ttyUSB*`
+- Check container has `privileged: true` or proper device access
+- On Linux, add user to `dialout` group on host system
+- Verify RS485 wiring to terminals **7 and 8** (not 1 and 2)
 
 **MQTT connection issues:**
-- Verify MQTT broker is accessible from container
-- Check credentials if authentication is enabled
-- Ensure firewall allows port 1883
+
+- Verify MQTT broker is accessible from container network
+- Check credentials if authentication is enabled  
+- Ensure firewall allows port 1883 (or your custom port)
+- Test MQTT connectivity: `mosquitto_pub -h broker_ip -t test -m "hello"`
+
+**Modbus communication issues:**
+
+- Check baud rate settings (should be 9600 for SPF5000ES)
+- Make sure that A nad B wired correctly
+- Verify slave ID matches inverter configuration
+- Ensure only one device is communicating with inverter at a time
+- Try different refresh intervals (slower = more reliable)
+- I noticed that inverter shuts down modbus protocol in case of malfunctions (invalid registers, baudrate, wiring, etc). In such case perform complete restart of the inverter to enable modbus again
+**Performance optimization:**
+
+- **Raspberry Pi**: Use `REFRESH_INTERVAL=1` or `2` for optimal performance
+- **Other systems**: Start with `REFRESH_INTERVAL=5` and adjust as needed
+- **Debug mode**: Set `LOG_LEVEL=DEBUG` to see detailed register reads
+
+## Development & Customization
+
+### Adapting for Other Inverters
+
+To modify for other Growatt models:
+
+1. **Update register mappings** in `SENSOR_CONFIGS` and `WRITABLE_REGISTERS`
+2. **Modify Modbus addresses** according to your inverter's protocol documentation
+3. **Adjust device info** in `DEVICE_INFO` section
+4. **Test thoroughly** with your specific hardware
+
+### Register Documentation
+
+- **SPF5000ES Protocol**: See [Modbus Protocol PDF](https://www.amosplanet.org/wp-content/uploads/2022/05/OffGrid-Modbus-RS485RS232-RTU-Protocol-V0.14-20210420.pdf)
+- **Register mapping**: Input registers (read-only) and Holding registers (read/write)
+- **Data types**: 16-bit signed/unsigned integers with decimal scaling
 
 ## License
 
