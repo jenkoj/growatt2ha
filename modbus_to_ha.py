@@ -3,10 +3,10 @@
 import os
 import time
 import json
-import logging
 from datetime import datetime
 import paho.mqtt.client as mqtt
 from pymodbus.client import ModbusSerialClient
+from loguru import logger
 
 
 # MQTT Configuration
@@ -25,12 +25,9 @@ MODBUS_PORT = os.getenv('MODBUS_PORT', '/dev/ttyUSB0')
 LOG_LEVEL = os.getenv('LOG_LEVEL', 'INFO').upper()
 REFRESH_INTERVAL = int(os.getenv('REFRESH_INTERVAL', '5'))
 
-# Configure logging
-logging.basicConfig(
-    level=getattr(logging, LOG_LEVEL, logging.INFO),
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
+# Configure loguru
+logger.remove()  # Remove default handler
+logger.add(level=LOG_LEVEL)
 
 # Home Assistant Discovery Configuration
 DEVICE_INFO = {
@@ -686,8 +683,8 @@ def main():
     
     # Connect to MQTT broker
     logger.info(f"Connecting to MQTT broker at {MQTT_BROKER}:{MQTT_PORT}...")
-    # mqtt_client.connect(MQTT_BROKER, MQTT_PORT, 60)
-    mqtt_client.connect_async(MQTT_BROKER, MQTT_PORT, 60)
+    mqtt_client.connect(MQTT_BROKER, MQTT_PORT, 60)
+    #mqtt_client.connect_async(MQTT_BROKER, MQTT_PORT)
     mqtt_client.loop_start()
     
     # Subscribe to command topics
