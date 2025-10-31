@@ -2,7 +2,8 @@ version: '3.8'
 services:
   growatt2ha:
     build: .
-    container_name: growatt2ha:0.0.1
+    image: growatt2ha:0.0.3
+    container_name: growatt2ha
     restart: unless-stopped
     group_add:
       - dialout
