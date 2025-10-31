@@ -4,6 +4,7 @@ import os
 import time
 import json
 from datetime import datetime
+from typing import Any
 import paho.mqtt.client as mqtt
 from pymodbus.client import ModbusSerialClient
 from loguru import logger
@@ -531,6 +532,18 @@ def write_modbus_register(modbus_client, register_id, value):
         return False
 
 
+def on_mqtt_connect(client, userdata, flags, rc):
+    """Handle MQTT connection"""
+    if rc == 0:
+        logger.info("Connected to MQTT broker successfully")
+        # Subscribe to command topics after connection
+        command_topic = f"{MQTT_COMMAND_TOPIC}/+/set"
+        client.subscribe(command_topic)
+        logger.info(f"Subscribed to command topic: {command_topic}")
+    else:
+        logger.error(f"Failed to connect to MQTT broker with code: {rc}")
+
+
 def on_mqtt_message(client, userdata, msg):
     """Handle incoming MQTT command messages"""
     try:
@@ -658,6 +671,54 @@ def publish_to_home_assistant(mqtt_client, values, discovery_sent):
     return True
 
 
+def setup_mqtt_client(
+    modbus_client: Any,
+    mqtt_broker: str,
+    mqtt_port: int,
+    mqtt_username: str = None,
+    mqtt_password: str = None,
+) -> mqtt.Client:
+    """Initialize and configure MQTT client for Growatt Modbus integration.
+    
+    Sets up MQTT client with proper callbacks, credentials, and connection
+    handling for Home Assistant integration.
+
+    Args:
+        modbus_client (Any): Initialized Modbus client instance
+        mqtt_broker (str): MQTT broker hostname or IP address
+        mqtt_port (int): MQTT broker port number
+        mqtt_username (str, optional): MQTT authentication username
+        mqtt_password (str, optional): MQTT authentication password
+
+    Returns:
+        mqtt.Client: Configured and connected MQTT client instance
+    """
+    mqtt_client = mqtt.Client(client_id="growatt_modbus_ha")
+    
+    # Pass data to callbacks
+    mqtt_client.user_data_set({
+        'modbus_client': modbus_client,
+    })
+    
+    # Set up callbacks
+    mqtt_client.on_connect = on_mqtt_connect
+    mqtt_client.on_message = on_mqtt_message
+    
+    # Set credentials if provided
+    if mqtt_username and mqtt_password:
+        mqtt_client.username_pw_set(mqtt_username, mqtt_password)
+    
+    # Connect and start loop
+    logger.info(f"Connecting to MQTT broker at {mqtt_broker}:{mqtt_port}...")
+    try:
+        mqtt_client.connect_async(mqtt_broker, mqtt_port, keepalive=60)
+        mqtt_client.loop_start()
+    except Exception as e:
+        logger.error(f"Failed to connect to MQTT broker: {e}")
+        raise
+    
+    return mqtt_client
+
 def main():
     """Main loop - read Modbus and publish to Home Assistant."""
     # Initialize Modbus client
@@ -669,28 +730,14 @@ def main():
         bytesize=8,
         timeout=2,
     )
-    
     # Initialize MQTT client
-    mqtt_client = mqtt.Client(client_id="growatt_modbus_ha")
-    
-    # Set up MQTT message handling for commands
-    mqtt_client.on_message = on_mqtt_message
-    mqtt_client.user_data_set({'modbus_client': modbus_client})
-   
-    # Set MQTT credentials if required
-    if MQTT_USERNAME and MQTT_PASSWORD:
-        mqtt_client.username_pw_set(MQTT_USERNAME, MQTT_PASSWORD)
-    
-    # Connect to MQTT broker
-    logger.info(f"Connecting to MQTT broker at {MQTT_BROKER}:{MQTT_PORT}...")
-    mqtt_client.connect(MQTT_BROKER, MQTT_PORT, 60)
-    #mqtt_client.connect_async(MQTT_BROKER, MQTT_PORT)
-    mqtt_client.loop_start()
-    
-    # Subscribe to command topics
-    command_topic = f"{MQTT_COMMAND_TOPIC}/+/set"
-    mqtt_client.subscribe(command_topic)
-    logger.info(f"Subscribed to command topic: {command_topic}")
+    mqtt_client = setup_mqtt_client(
+        modbus_client,
+        MQTT_BROKER,
+        MQTT_PORT,
+        MQTT_USERNAME,
+        MQTT_PASSWORD,
+    )
     
     # Connect to Modbus device
     logger.info(f"Connecting to Modbus device at {MODBUS_PORT}...")
