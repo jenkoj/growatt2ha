@@ -667,14 +667,15 @@ def main():
     # Set up MQTT message handling for commands
     mqtt_client.on_message = on_mqtt_message
     mqtt_client.user_data_set({'modbus_client': modbus_client})
-    
+   
     # Set MQTT credentials if required
     if MQTT_USERNAME and MQTT_PASSWORD:
         mqtt_client.username_pw_set(MQTT_USERNAME, MQTT_PASSWORD)
     
     # Connect to MQTT broker
     print(f"Connecting to MQTT broker at {MQTT_BROKER}:{MQTT_PORT}...")
-    mqtt_client.connect(MQTT_BROKER, MQTT_PORT, 60)
+    # mqtt_client.connect(MQTT_BROKER, MQTT_PORT, 60)
+    mqtt_client.connect_async(MQTT_BROKER, MQTT_PORT, 60)
     mqtt_client.loop_start()
     
     # Subscribe to command topics
@@ -704,6 +705,11 @@ def main():
                 if not control_discovery_sent:
                     publish_control_discovery(mqtt_client)
                     control_discovery_sent = True
+                    # Publish on every 100th loop for testing
+                else:
+                    if int(time.time()) % 100 == 0:
+                        # Publish control discovery (in case ha resets)
+                        publish_control_discovery(mqtt_client)
                 
                 # Read and publish current settings periodically
                 current_settings = read_current_settings(modbus_client)
@@ -737,7 +743,7 @@ def main():
                 discovery_sent = False  # Retry discovery on next successful read
                 control_discovery_sent = False
             
-            time.sleep(10)  # Increased interval since we're doing more work
+            time.sleep(5)  # Increased interval since we're doing more work
             
     except KeyboardInterrupt:
         print("\nShutting down...")
