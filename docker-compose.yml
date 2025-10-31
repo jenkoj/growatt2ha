@@ -10,7 +10,7 @@ services:
     devices:
       - "/dev/ttyUSB0:/dev/ttyUSB0"
     environment:
-      - MQTT_BROKER=10.10.40.141
+      - MQTT_BROKER=localhost
       - MQTT_PORT=1883
       - MQTT_USERNAME=
       - MQTT_PASSWORD=
@@ -21,3 +21,16 @@ services:
       - LOG_LEVEL=INFO
       - REFRESH_INTERVAL=2
     privileged: true  # Required for serial port access
+  
+  # Uncomment if you dont have mqtt server running already
+  # mqtt:
+  #   image: eclipse-mosquitto:latest
+  #   container_name: mqtt-broker
+  #   restart: always
+  #   ports:
+  #     - "1883:1883"
+  #     - "9001:9001"
+  #   volumes:
+  #     - /home/pi/mosquitto/config:/mosquitto/config
+  #     - /home/pi/mosquitto/data:/mosquitto/data
+  #     - /home/pi/mosquitto/log:/mosquitto/log
