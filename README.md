@@ -217,6 +217,12 @@ To modify for other Growatt models:
 - **Register mapping**: Input registers (read-only) and Holding registers (read/write)
 - **Data types**: 16-bit signed/unsigned integers with decimal scaling
 
+## Screenshots
+<img width="1448" height="938" alt="Screenshot 2025-10-31 at 20 33 36" src="https://github.com/user-attachments/assets/d1a97c5f-c985-4cd8-9d95-a26a1de4a4c3" />
+
+<img width="1423" height="846" alt="Screenshot 2025-10-31 at 20 32 18" src="https://github.com/user-attachments/assets/3120c327-fdd9-48e4-99db-fc98cb49818c" />
+
+
 ## License
 
 See LICENSE file.
