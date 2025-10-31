@@ -1,5 +1,5 @@
 """Growatt SPF5000ES Modbus to Home Assistant MQTT Discovery."""
-
+import sys
 import os
 import time
 import json
@@ -27,7 +27,7 @@ REFRESH_INTERVAL = int(os.getenv('REFRESH_INTERVAL', '5'))
 
 # Configure loguru
 logger.remove()  # Remove default handler
-logger.add(level=LOG_LEVEL)
+logger.add(sys.stderr, level=LOG_LEVEL)
 
 # Home Assistant Discovery Configuration
 DEVICE_INFO = {
