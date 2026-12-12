@@ -2,7 +2,7 @@ version: '3.8'
 services:
   growatt2ha:
     build: .
-    image: growatt2ha:0.0.3
+    image: growatt2ha:0.0.4
     container_name: growatt2ha
     restart: unless-stopped
     group_add:
@@ -10,19 +10,31 @@ services:
     devices:
       - "/dev/ttyUSB0:/dev/ttyUSB0"
     environment:
+      - GROWATT_MODEL=SPF 6000 ES PLUS
+      - GROWATT_SERIAL=YOUR_INVERTER_SERIAL
+      - GROWATT_NAME=Growatt Inverter
+      - GROWATT_ID=growatt
+      - MPPT_COUNT=2
+      - ENABLE_WRITES=false
+      - SIGNED_BATTERY_POWER=true
+
       - MQTT_BROKER=localhost
       - MQTT_PORT=1883
       - MQTT_USERNAME=
       - MQTT_PASSWORD=
+      - MQTT_CLIENT_ID=growatt
       - MQTT_TOPIC_PREFIX=homeassistant/sensor/growatt
       - MQTT_COMMAND_TOPIC=growatt/command
+
       - MODBUS_PORT=/dev/ttyUSB0
       - MODBUS_SLAVE_ID=1
+      - MODBUS_BAUDRATE=9600
+      - MAX_CHARGE_A=100
+      - MAX_AC_CHARGE_A=10
       - LOG_LEVEL=INFO
       - REFRESH_INTERVAL=2
-    privileged: true  # Required for serial port access
-  
-  # Uncomment if you dont have mqtt server running already
+
+  # Uncomment to run a local MQTT broker and set MQTT_BROKER=mqtt above.
   # mqtt:
   #   image: eclipse-mosquitto:latest
   #   container_name: mqtt-broker
