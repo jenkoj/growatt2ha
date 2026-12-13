@@ -30,7 +30,7 @@ ROOT = env("HA_DISCOVERY_PREFIX", "homeassistant")
 PREFIX = env("MQTT_TOPIC_PREFIX", f"{ROOT}/sensor/{NODE}")
 COMMAND = env("MQTT_COMMAND_TOPIC", f"{NODE}/command")
 CLIENT = env("MQTT_CLIENT_ID", f"{NODE}_modbus_ha")
-CONTROL_ID = env("CONTROL_ID_PREFIX", NODE + "_")
+CONTROL_ID = os.environ.get("CONTROL_ID_PREFIX", NODE + "_")
 SENSOR_ID = env("SENSOR_ID_PREFIX", NODE + "_")
 SLAVE = int(env("MODBUS_SLAVE_ID", "1"))
 INTERVAL = float(env("REFRESH_INTERVAL", "5"))
@@ -70,8 +70,8 @@ SENSOR_CONFIGS = {
         "state_class": "measurement",
         "decimal": 1,
     },
-    "pvpowerout": {
-        "name": "PV Power Output",
+    "pv_power": {
+        "name": "PV Power",
         "unit": "W",
         "state_class": "measurement",
         "decimal": 1,
@@ -269,6 +269,9 @@ def read_growatt(modbus_client: ModbusSerialClient) -> dict[str, float]:
     result = modbus_client.read_input_registers(address=0, count=80, device_id=SLAVE)
     if result.isError():
         raise RuntimeError(f"Modbus read error: {result}")
+    if len(result.registers) != 80:
+        raise RuntimeError(f"Expected 80 input registers, got {len(result.registers)}")
+    logger.debug("Modbus input read OK: slave={} address=0 count=80", SLAVE)
     r = result.registers
     values = {
         "system_status": r[0],
@@ -329,9 +332,7 @@ def read_growatt(modbus_client: ModbusSerialClient) -> dict[str, float]:
     }
     if SIGNED and r[77] >= 32768:
         values["battery_power"] = (((r[77] << 16) | r[78]) - 2**32) / 10
-    values["pvpowerout"] = values["pv1_power"] + (
-        values["pv2_power"] if MPPTS == 2 else 0
-    )
+    values["pv_power"] = round(sum(values[f"pv{i}_power"] for i in range(1, MPPTS + 1)), 1)
     return values
 
 
@@ -488,7 +489,8 @@ def entities() -> dict[str, tuple[str, dict]]:
     for key, c in SENSOR_CONFIGS.items():
         if MPPTS == 1 and key.startswith(("pv2_", "epv2_")):
             continue
-        uid = SENSOR_ID + key
+        # Keep the original retained discovery topic and unique ID on upgrades.
+        uid = SENSOR_ID + (env("PV_DISCOVERY_KEY", key) if key == "pv_power" else key)
         path = f"{PREFIX}/{uid}"
         data = dict(
             unique_id=uid,
@@ -582,6 +584,9 @@ def poll(bus: ModbusSerialClient, client: mqtt.Client, items: dict) -> None:
     result = bus.read_holding_registers(address=0, count=96, device_id=SLAVE)
     if result.isError():
         raise RuntimeError(str(result))
+    if len(result.registers) != 96:
+        raise RuntimeError(f"Expected 96 holding registers, got {len(result.registers)}")
+    logger.debug("Modbus holding read OK: slave={} address=0 count=96", SLAVE)
     for key, c in WRITABLE_REGISTERS.items():
         raw = result.registers[c["register"]]
         state = str(round(raw * c["decimal"], 2))
@@ -615,6 +620,8 @@ def main() -> None:
             try:
                 if client.is_connected():
                     poll(bus, client, items)
+                else:
+                    logger.debug("Modbus poll skipped: MQTT disconnected")
                 key, payload = commands.get(timeout=INTERVAL)
                 if WRITES and client.is_connected():
                     result = bus.write_register(

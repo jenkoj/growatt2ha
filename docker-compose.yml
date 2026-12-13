@@ -1,48 +1,37 @@
-version: '3.8'
 services:
   growatt2ha:
     build: .
-    image: growatt2ha:0.0.4
-    container_name: growatt2ha
+    image: growatt2ha:0.0.5
     restart: unless-stopped
-    group_add:
-      - dialout
     devices:
-      - "/dev/ttyUSB0:/dev/ttyUSB0"
+      - "${MODBUS_DEVICE:-/dev/ttyUSB0}:/dev/ttyUSB0"
+    group_add:
+      - "${SERIAL_GID:-20}"
     environment:
-      - GROWATT_MODEL=SPF 6000 ES PLUS
-      - GROWATT_SERIAL=YOUR_INVERTER_SERIAL
-      - GROWATT_NAME=Growatt Inverter
-      - GROWATT_ID=growatt
-      - MPPT_COUNT=2
-      - ENABLE_WRITES=false
-      - SIGNED_BATTERY_POWER=true
-
-      - MQTT_BROKER=localhost
-      - MQTT_PORT=1883
-      - MQTT_USERNAME=
-      - MQTT_PASSWORD=
-      - MQTT_CLIENT_ID=growatt
-      - MQTT_TOPIC_PREFIX=homeassistant/sensor/growatt
-      - MQTT_COMMAND_TOPIC=growatt/command
-
-      - MODBUS_PORT=/dev/ttyUSB0
-      - MODBUS_SLAVE_ID=1
-      - MODBUS_BAUDRATE=9600
-      - MAX_CHARGE_A=100
-      - MAX_AC_CHARGE_A=10
-      - LOG_LEVEL=INFO
-      - REFRESH_INTERVAL=2
-
-  # Uncomment to run a local MQTT broker and set MQTT_BROKER=mqtt above.
-  # mqtt:
-  #   image: eclipse-mosquitto:latest
-  #   container_name: mqtt-broker
-  #   restart: always
-  #   ports:
-  #     - "1883:1883"
-  #     - "9001:9001"
-  #   volumes:
-  #     - /home/pi/mosquitto/config:/mosquitto/config
-  #     - /home/pi/mosquitto/data:/mosquitto/data
-  #     - /home/pi/mosquitto/log:/mosquitto/log
+      GROWATT_MODEL: "${GROWATT_MODEL:?Set the inverter model}"
+      GROWATT_SERIAL: "${GROWATT_SERIAL:?Set the inverter serial}"
+      GROWATT_ID: "${GROWATT_ID:?Set a unique MQTT node ID}"
+      GROWATT_NAME: "${GROWATT_NAME:-Growatt Inverter}"
+      MPPT_COUNT: "${MPPT_COUNT:-1}"
+      ENABLE_WRITES: "${ENABLE_WRITES:-false}"
+      SIGNED_BATTERY_POWER: "${SIGNED_BATTERY_POWER:-true}"
+      MQTT_BROKER: "${MQTT_BROKER:?Set the broker hostname}"
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_USERNAME: "${MQTT_USERNAME:-}"
+      MQTT_PASSWORD: "${MQTT_PASSWORD:-}"
+      MODBUS_PORT: /dev/ttyUSB0
+      MODBUS_SLAVE_ID: "${MODBUS_SLAVE_ID:-1}"
+      MODBUS_BAUDRATE: "${MODBUS_BAUDRATE:-9600}"
+      REFRESH_INTERVAL: "${REFRESH_INTERVAL:-5}"
+      LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+      # Optional overrides for established MQTT installations.
+      HA_DEVICE_ID:
+      HA_DISCOVERY_PREFIX:
+      MQTT_CLIENT_ID:
+      MQTT_TOPIC_PREFIX:
+      MQTT_COMMAND_TOPIC:
+      SENSOR_ID_PREFIX:
+      CONTROL_ID_PREFIX:
+      PV_DISCOVERY_KEY:
+      MAX_CHARGE_A:
+      MAX_AC_CHARGE_A:

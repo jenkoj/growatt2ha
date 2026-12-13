@@ -61,51 +61,40 @@ This project was inspired by and builds upon:
 
 ## Quick Start
 
-### Using Docker Compose (Recommended)
+### Using Docker Compose
 
-1. Clone this repository or download the files
-2. Edit `docker-compose.yml` to match your configuration:
-   - Update `/dev/ttyUSB0` to your RS485 device path
-   - Set your MQTT broker IP/hostname
-   - Add MQTT credentials if needed
-   - Adjust `LOG_LEVEL` and `REFRESH_INTERVAL` as needed
-   - Uncomment `mqtt` service if you dont have mqtt broker running already
+Keep the checked-in Compose file as a template. Supply these required variables through your deployment system or shell before starting Compose.
 
-3. Run:
+| Variable | Purpose |
+| --- | --- |
+| `GROWATT_MODEL` | Inverter model |
+| `GROWATT_SERIAL` | Stable serial number |
+| `GROWATT_ID` | Unique MQTT node ID using letters, digits, underscores or hyphens |
+| `MQTT_BROKER` | Broker hostname |
 
-```bash
-docker-compose up -d
+Set `GROWATT_NAME` for the display name and `MPPT_COUNT` to 1 or 2. Use separate Compose projects and unique node IDs for multiple inverters. Set `MODBUS_DEVICE` to the host serial path and `SERIAL_GID` to the numeric group that owns the device. Supply `MQTT_USERNAME` and `MQTT_PASSWORD` through your deployment system if needed.
+
+```sh
+docker compose config --quiet
+docker compose build
+docker run --rm -i --network none growatt2ha:0.0.5 python - < test_bridge.py
 ```
 
-### Python Minimal Working Example (useful for debug only)
+The test uses simulated registers without hardware or network access. To start the bridge after configuring the device, run `docker compose up -d`. Writes are disabled by default. Check register compatibility and current limits for your model before opting into `ENABLE_WRITES=true`.
 
-Install modbus and mqtt library:
-```python
-pip install -r requirements.txt
-```
+### Upgrading to 0.0.5
 
-Run script
-```python
-python3 modbus_to_ha.p
-```
+The aggregate `pv_power` measurement sums the configured PV inputs from one poll. Individual readings remain available. Existing deployments that used `pvpowerout` should set `PV_DISCOVERY_KEY=pvpowerout` before upgrading to reuse the old retained discovery topic and unique ID. Home Assistant may keep the existing entity name. Preserve the node, device and topic IDs on upgrades. Only set an empty `CONTROL_ID_PREFIX` for legacy controllers that used unprefixed IDs.
 
+### Running directly with Python
+
+Install dependencies with `python3 -m pip install -r requirements.txt`. Set the same required variables and use `MODBUS_PORT` for the local serial device. Run `python3 modbus_to_ha.py`.
 
 ## Configuration
 
 ### Environment Variables
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `MQTT_BROKER` | `localhost` | MQTT broker hostname/IP |
-| `MQTT_PORT` | `1883` | MQTT broker port |
-| `MQTT_USERNAME` | - | MQTT username (optional) |
-| `MQTT_PASSWORD` | - | MQTT password (optional) |
-| `MQTT_TOPIC_PREFIX` | `homeassistant/sensor/growatt` | MQTT topic prefix for sensors |
-| `MQTT_COMMAND_TOPIC` | `growatt/command` | MQTT topic prefix for commands |
-| `MODBUS_PORT` | `/dev/ttyUSB0` | RS485 serial port device |
-| `MODBUS_SLAVE_ID` | `1` | Modbus slave ID (usually 1) |
-| `LOG_LEVEL` | `INFO` | Logging level: DEBUG, INFO, WARNING, ERROR |
-| `REFRESH_INTERVAL` | `5` | Data refresh interval in seconds (1-2 for Pi) |
+See `docker-compose.yml` for defaults. Optional MQTT and discovery overrides inherit the bridge defaults when unset. Signed battery power decoding is enabled by default. Incomplete register reads are rejected.
 
 ### Log Levels
 
@@ -143,17 +132,17 @@ The bridge automatically creates the following in Home Assistant:
 
 #### Sensor Data (Published by bridge)
 ```
-homeassistant/sensor/growatt/{sensor_name}/state
+homeassistant/sensor/{node}/{node}_{sensor_name}/state
 ```
 
 #### Commands (Subscribed by bridge)
 ```
-growatt/command/{setting_name}/set
+{node}/command/{setting_name}/set
 ```
 
 #### Discovery (Auto-published)
 ```
-homeassistant/{device_type}/growatt/{unique_id}/config
+homeassistant/{device_type}/{node}/{unique_id}/config
 ```
 
 ## Monitoring & Troubleshooting
@@ -175,7 +164,7 @@ docker logs -f growatt2ha
 **Serial port access issues:**
 
 - Ensure the device path is correct: `ls -la /dev/ttyUSB*`
-- Check container has `privileged: true` or proper device access
+- Check the configured device path and serial group ID
 - On Linux, add user to `dialout` group on host system
 - Verify RS485 wiring to terminals **7 and 8** (not 1 and 2)
 
